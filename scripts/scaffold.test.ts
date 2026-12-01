@@ -14,6 +14,7 @@ const targets: [string, string][] = [
   ['.editorconfig', '.editorconfig'],
   ['dependabot.yml', '.github/dependabot.yml'],
   ['PULL_REQUEST_TEMPLATE.md', '.github/PULL_REQUEST_TEMPLATE.md'],
+  ['CODEOWNERS', '.github/CODEOWNERS'],
   ...readdirSync(join(assets, 'ISSUE_TEMPLATE')).map((f): [string, string] => [`ISSUE_TEMPLATE/${f}`, `.github/ISSUE_TEMPLATE/${f}`]),
 ];
 
@@ -27,7 +28,7 @@ for (const [asset, target] of targets) {
 }
 
 test('identical scaffold files match the templates', () => {
-  for (const f of ['LICENSE', '.editorconfig', 'PULL_REQUEST_TEMPLATE.md', 'ISSUE_TEMPLATE/bug.yml', 'ISSUE_TEMPLATE/feature.yml'])
+  for (const f of ['LICENSE', '.editorconfig', 'PULL_REQUEST_TEMPLATE.md', 'CODEOWNERS', 'ISSUE_TEMPLATE/bug.yml', 'ISSUE_TEMPLATE/feature.yml'])
     assert.equal(readFileSync(join(root, f.startsWith('LICENSE') || f.startsWith('.editorconfig') ? f : `.github/${f}`), 'utf8'), readFileSync(join(assets, f), 'utf8'), f);
 });
 

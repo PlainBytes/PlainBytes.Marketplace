@@ -6,6 +6,7 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 
 | Setting | Value |
 |---------|-------|
+| Team | The org's `maintainers` team has the Maintain role on the repo. `.github/CODEOWNERS` requests its review on every pull request |
 | Secret scanning | On, with push protection, non-provider patterns and validity checks |
 | Dependabot | Vulnerability alerts and security updates on |
 | Private vulnerability reporting | On, because `SECURITY.md` sends reporters there |
@@ -15,7 +16,7 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 The ruleset in `assets/ruleset.json`:
 
 - **deletion, non_fast_forward:** nobody deletes or force-pushes the default branch.
-- **pull_request:** every change goes through a pull request. It needs no approvals, because GitHub doesn't let a sole maintainer approve their own pull request. Raise `required_approving_review_count` to 1 once the repo has a second reviewer.
+- **pull_request:** every change goes through a pull request, and `CODEOWNERS` requests a review from the `maintainers` team. Approval isn't required, because GitHub doesn't let a sole maintainer approve their own pull request. Once the team has a second member, set `required_approving_review_count` to 1 and `require_code_owner_review` to true.
 - **required_status_checks:** the CI and security jobs must pass. `integration_id` 15368 is GitHub Actions, so only a workflow run can satisfy a check.
 - **code_scanning:** blocks merging when CodeQL finds an error, or a security alert of high severity or above.
 - **require_secret_scanning_alert_resolution:** blocks merging until secret scanning alerts are resolved.
@@ -32,12 +33,24 @@ gh api repos/$R/automated-security-fixes
 gh api repos/$R/vulnerability-alerts -i | head -1      # 204 means on, 404 means off
 gh api repos/$R/code-scanning/default-setup --jq .state
 gh api repos/$R/rulesets
+gh api repos/$R/teams --jq '.[] | {slug, permission}'
 gh api repos/$R/rulesets/<id> --jq '{enforcement, rules}'   # for each ruleset listed
 ```
 
 A ruleset whose `enforcement` is `disabled` protects nothing. Report that, because it looks protected in the settings list.
 
-## 2. Security settings
+## 2. Maintainers team
+
+`CODEOWNERS` only requests reviews from a team that can write to the repo. Create the team if the org doesn't have one, which needs an org owner, and add the maintainers the person names:
+
+```sh
+gh api orgs/<owner>/teams/maintainers --jq .slug || \
+  gh api -X POST orgs/<owner>/teams -f name=maintainers -f privacy=closed
+gh api -X PUT orgs/<owner>/teams/maintainers/memberships/<login> -f role=maintainer
+gh api -X PUT orgs/<owner>/teams/maintainers/repos/$R -f permission=maintain
+```
+
+## 3. Security settings
 
 ```sh
 gh api -X PATCH repos/$R --input - <<'EOF'
@@ -58,7 +71,7 @@ When `security.yml` runs CodeQL and default setup is `configured`, turn default 
 gh api -X PATCH repos/$R/code-scanning/default-setup -f state=not-configured
 ```
 
-## 3. The ruleset
+## 4. The ruleset
 
 Apply it only after the CI and security workflows have run on the default branch. Until they exist, every pull request waits for checks and CodeQL results that never arrive.
 
@@ -79,10 +92,12 @@ Apply it only after the CI and security workflows have run on the default branch
    An update replaces the whole rule list. Keep any rules the existing ruleset has beyond the standard, and name them in the report.
 3. If GitHub rejects `copilot_code_review` or `code_quality` because the feature isn't available to the account, remove that rule, apply the rest and report it.
 
-## 4. Check
+## 5. Check
 
 ```sh
 gh api repos/$R/rules/branches/<default branch> --jq '[.[].type]'
 ```
+
+Then open a pull request. It should show the `maintainers` team as a requested reviewer and wait for the required checks.
 
 All the rule types should be listed. This endpoint shows only rules that are in force, so a disabled ruleset shows nothing.

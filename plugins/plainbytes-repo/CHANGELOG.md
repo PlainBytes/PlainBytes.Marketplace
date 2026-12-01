@@ -3,6 +3,7 @@
 ## 0.2.0
 
 - `repo-scaffold` now sets up the GitHub settings: secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting, and a `protected` branch ruleset (`assets/ruleset.json`) that requires pull requests, passing CI and security checks, clean CodeQL and resolved secret scanning alerts.
+- `repo-scaffold` adds `.github/CODEOWNERS`, which requests a review from the org's `maintainers` team on every pull request, and gives that team the Maintain role.
 - `ci-workflows` points to those settings and warns that renaming a job means updating the required checks.
 
 ## 0.1.0
