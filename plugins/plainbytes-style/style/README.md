@@ -49,8 +49,8 @@ PlainBytes makes small, open libraries and tools. The site shows them to two rea
 
 ## Imagery and iconography
 
-- The **PlainBytes mark** (`assets/Logos/plain-bytes-logo.png`) sits in the header at 30px and on project cards without their own mark at 40px. Give it clear space of half its width. Never recolour, outline, rotate or put it on a coloured fill other than `surface`.
-- Project marks follow the same recipe: gradient hexagon outline with a gradient glyph inside (see `assets/Project marks/system-extensions.png`). A project without one uses the PlainBytes mark.
+- The **PlainBytes mark** (`assets/logos/plain-bytes-logo.png`) sits in the header at 30px and on project cards without their own mark at 40px. Give it clear space of half its width. Never recolour, outline, rotate or put it on a coloured fill other than `surface`.
+- Project marks follow the same recipe: gradient hexagon outline with a gradient glyph inside (see `assets/marks/system-extensions.png`). A project without one uses the PlainBytes mark.
 - Screenshots (whip-hand ships light and dark ones) show at their real proportions, with a `line` hairline edge, swapped to match the theme. No device frames, no tilt, no shadow.
 - No icon font. Text links carry the meaning; where an icon is unavoidable (copy, external link), use a 16px single-stroke SVG in `currentColor`.
 

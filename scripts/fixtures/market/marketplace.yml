@@ -1,0 +1,5 @@
+name: fixture
+description: A fixture marketplace.
+owner: { name: Fixture }
+repository: Fixture/Market
+plugins: [beta, alpha]

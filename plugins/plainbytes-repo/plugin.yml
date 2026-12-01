@@ -1,0 +1,6 @@
+name: plainbytes-repo
+version: 0.1.0
+displayName: PlainBytes repo
+description: "Repo scaffolding and CI, release and publish workflows for PlainBytes projects."
+keywords: [plainbytes, scaffolding, github-actions, ci]
+category: development

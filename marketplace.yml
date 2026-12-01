@@ -1,0 +1,12 @@
+# Source for every harness manifest. Edit this, then run `npm run generate`.
+name: plainbytes
+description: PlainBytes standards for style, docs, releases and repos, as agent skills.
+owner:
+  name: PlainBytes
+  url: https://github.com/PlainBytes
+repository: PlainBytes/PlainBytes.Marketplace
+plugins:
+  - plainbytes-style
+  - plainbytes-site
+  - plainbytes-docs
+  - plainbytes-repo

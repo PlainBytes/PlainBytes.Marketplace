@@ -1,0 +1,6 @@
+name: alpha
+version: 0.1.0
+displayName: Alpha
+description: The alpha fixture plugin.
+keywords: [fixture]
+category: development

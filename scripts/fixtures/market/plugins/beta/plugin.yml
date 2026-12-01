@@ -1,0 +1,6 @@
+name: beta
+version: 0.1.0
+displayName: Beta
+description: The beta fixture plugin.
+keywords: [fixture]
+category: development
