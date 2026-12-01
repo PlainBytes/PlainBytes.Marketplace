@@ -19,7 +19,7 @@ Every repo also gets `assets/security.yml` as `.github/workflows/security.yml`, 
 - **Dependency review:** on pull requests, it fails when a change adds a dependency with a known high or critical vulnerability. This needs the dependency graph, which is on by default for public repos.
 - **CodeQL:** `security-extended` queries for each language in the matrix. Keep `actions`, which checks the workflows themselves, and add the repo's languages (`csharp`, `javascript-typescript`, `rust`). All of them run with `build-mode: none`, so no build step is needed.
 
-Also turn on secret scanning with push protection and private vulnerability reporting in the repo's settings (**Settings → Advanced Security**). These are free for public repos and block a leaked secret before it lands.
+The repo's GitHub settings come from the `repo-scaffold` skill: secret scanning with push protection, private vulnerability reporting, and a branch ruleset that makes the CI and security jobs required checks. When you rename a job, update the ruleset's required checks too, or pull requests wait for a check that never reports.
 
 The release flow is always the same: merge to main, then publish a GitHub release whose tag is the version. Publishing runs from the `release: published` event. The `site-onboard` skill's `notify-site.yml` listens to the same event.
 

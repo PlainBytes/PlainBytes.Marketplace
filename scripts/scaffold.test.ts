@@ -39,3 +39,25 @@ test('dependabot keeps only this repo\'s ecosystems', () => {
 test('code of conduct points to private reporting', () => {
   assert.match(readFileSync(join(root, 'CODE_OF_CONDUCT.md'), 'utf8'), /https:\/\/github\.com\/PlainBytes\/PlainBytes\.Marketplace\/security\/advisories\/new/);
 });
+
+test('ruleset asset protects the default branch with pull requests and required checks', () => {
+  const r = JSON.parse(readFileSync(join(assets, 'ruleset.json'), 'utf8'));
+  assert.equal(r.enforcement, 'active');
+  assert.deepEqual(r.conditions.ref_name.include, ['~DEFAULT_BRANCH']);
+  assert.deepEqual(r.bypass_actors, []);
+  const types = r.rules.map((x: { type: string }) => x.type);
+  for (const t of ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks', 'code_scanning', 'require_secret_scanning_alert_resolution'])
+    assert.ok(types.includes(t), `missing rule ${t}`);
+  const checks = r.rules.find((x: { type: string }) => x.type === 'required_status_checks').parameters.required_status_checks;
+  for (const c of checks) assert.equal(c.integration_id, 15368, `${c.context} must come from GitHub Actions`);
+});
+
+test('ruleset required checks name jobs the templates define', () => {
+  const r = JSON.parse(readFileSync(join(assets, 'ruleset.json'), 'utf8'));
+  const contexts = r.rules.find((x: { type: string }) => x.type === 'required_status_checks').parameters.required_status_checks.map((c: { context: string }) => c.context);
+  const wf = join(root, 'plugins/plainbytes-repo/skills/ci-workflows/assets');
+  const jobs = new Set<string>();
+  for (const f of ['security.yml', ...['dotnet', 'node', 'rust'].map((e) => `${e}/ci.yml`)])
+    for (const [id, job] of Object.entries(parse(readFileSync(join(wf, f), 'utf8')).jobs as Record<string, { name?: string }>)) jobs.add(job.name ?? id);
+  for (const c of contexts) assert.ok(jobs.has(c), `required check ${c} is not a job in the ci-workflows templates`);
+});
