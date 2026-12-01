@@ -31,9 +31,26 @@ export async function pendingReleases(root: string, tags: Set<string>): Promise<
   return out;
 }
 
+/** Plugins whose files changed since the tag of their current version: they need a version bump. */
+export async function unbumpedPlugins(root: string): Promise<string[]> {
+  const { plugins } = await loadMarketplace(root);
+  const tags = new Set(execFileSync('git', ['tag', '--list'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean));
+  return plugins.filter((p) => {
+    const tag = `${p.name}@${p.version}`;
+    if (!tags.has(tag)) return false;
+    const changed = execFileSync('git', ['diff', '--name-only', tag, 'HEAD', '--', `plugins/${p.name}`], { cwd: root, encoding: 'utf8' });
+    return changed.trim() !== '';
+  }).map((p) => p.name);
+}
+
 if (import.meta.main) {
   try {
     const root = new URL('../', import.meta.url).pathname;
+    if (process.argv.includes('--check-bumps')) {
+      const stale = await unbumpedPlugins(root);
+      for (const p of stale) console.error(`plugins/${p} changed since its last release: bump version in plugins/${p}/plugin.yml and add a CHANGELOG.md section`);
+      process.exit(stale.length ? 1 : 0);
+    }
     const tags = new Set(execFileSync('git', ['tag', '--list'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean));
     for (const r of await pendingReleases(root, tags)) console.log(JSON.stringify(r));
   } catch (e) {

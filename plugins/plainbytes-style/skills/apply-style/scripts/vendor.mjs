@@ -50,7 +50,9 @@ function status(dest, lock, current) {
     const path = join(dest, name);
     if (!existsSync(path)) return [name, 'missing'];
     if (sha(path) !== lock.files[name]) return [name, 'modified'];
-    if (lock.version !== current) return [name, 'outdated'];
+    const source = Object.values(TARGETS).map((files) => files[name]).find(Boolean);
+    const sourceChanged = source && existsSync(join(styleDir, source)) && sha(join(styleDir, source)) !== lock.files[name];
+    if (lock.version !== current || sourceChanged) return [name, 'outdated'];
     return [name, 'ok'];
   });
 }
@@ -70,7 +72,7 @@ function vendor(target, dest, force) {
   const current = version();
   const lock = readLock(dest) ?? { version: current, targets: [], files: {} };
   // A version change refreshes every target already in this folder, so the lock's version stays true for all files.
-  const targets = [...new Set([target, ...(lock.version === current ? [] : lock.targets)])].sort();
+  const targets = [...new Set([target, ...(lock.version === current ? [] : lock.targets.filter((t) => TARGETS[t]))])].sort();
   const files = Object.assign({}, ...targets.map((t) => TARGETS[t] ?? {}));
   const conflicts = Object.keys(files).filter((name) => {
     const path = join(dest, name);

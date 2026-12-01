@@ -150,3 +150,13 @@ test('vendoring a new target after a version bump refreshes the earlier targets'
   assert.match(await readFile(join(dest, 'tokens.css'), 'utf8'), /v0\.2\.0/);
   assert.equal(run('--check', '--dest', dest).code, 0);
 });
+
+test('check reports outdated when the source changed without a version bump', async () => {
+  const { plugin, dest, run } = await setup();
+  run('--target', 'web', '--dest', dest);
+  await appendFile(join(plugin, 'style/tokens.css'), '/* new token */\n');
+  const r = run('--check', '--dest', dest);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /^outdated tokens\.css$/m);
+  assert.match(r.out, /^ok components\.css$/m);
+});

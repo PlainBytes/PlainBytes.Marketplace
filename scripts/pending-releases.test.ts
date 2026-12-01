@@ -41,3 +41,30 @@ test('real plugins all have a changelog entry for their version', async () => {
   const pending = await pendingReleases(root, new Set());
   assert.equal(pending.length, 4);
 });
+
+import { execFileSync } from 'node:child_process';
+import { unbumpedPlugins } from './pending-releases.ts';
+
+async function gitFixture(): Promise<{ dir: string; git: (...a: string[]) => string }> {
+  const dir = await fresh();
+  const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, encoding: 'utf8' });
+  git('init', '-q', '-b', 'main'); git('add', '-A'); git('commit', '-qm', 'init');
+  git('tag', 'alpha@0.1.0'); git('tag', 'beta@0.1.0');
+  return { dir, git };
+}
+
+test('changed plugin without a version bump is reported', async () => {
+  const { dir, git } = await gitFixture();
+  await writeFile(join(dir, 'plugins/alpha/skills/alpha-skill/SKILL.md'), '---\nname: alpha-skill\ndescription: Changed.\n---\n');
+  git('commit', '-qam', 'change');
+  assert.deepEqual(await unbumpedPlugins(dir), ['alpha']);
+});
+
+test('untagged version or unchanged plugin is fine', async () => {
+  const { dir, git } = await gitFixture();
+  await writeFile(join(dir, 'plugins/beta/plugin.yml'), (await import('node:fs')).readFileSync(join(dir, 'plugins/beta/plugin.yml'), 'utf8').replace('0.1.0', '0.2.0'));
+  await writeFile(join(dir, 'plugins/beta/CHANGELOG.md'), '# Changelog\n\n## 0.2.0\n\n- New.\n');
+  await writeFile(join(dir, 'plugins/beta/skills/beta-skill/SKILL.md'), '---\nname: beta-skill\ndescription: Changed.\n---\n');
+  git('commit', '-qam', 'bump beta');
+  assert.deepEqual(await unbumpedPlugins(dir), []);
+});

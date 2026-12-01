@@ -25,7 +25,7 @@ The release flow is always the same: merge to main, then publish a GitHub releas
    - Versioning: the publish workflows take the version from the tag (a leading `v` is dropped). If the project versions another way (MinVer, Nerdbank.GitVersioning), keep that and remove the version override.
 4. **Hand over the registry setup.** It needs the owner's accounts. Print the matching steps:
    - NuGet: on nuget.org, add a trusted publishing policy for this repo and `publish.yml`, set the repository variable `NUGET_USER` to the account name, and create a `nuget` environment.
-   - npm: on npmjs.com, add this repo and `release.yml` as a trusted publisher, and create an `npm` environment.
+   - npm: on npmjs.com, add this repo and `release.yml` as a trusted publisher, and create an `npm` environment. Trusted publishing needs npm 11.5.1 or later, so the template upgrades npm before publishing. Keep that step.
    - crates.io: add a `CARGO_REGISTRY_TOKEN` secret to a `crates-io` environment.
 
 ## Rules every workflow follows
