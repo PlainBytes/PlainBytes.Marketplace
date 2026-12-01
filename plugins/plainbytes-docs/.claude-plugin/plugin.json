@@ -1,0 +1,18 @@
+{
+  "name": "plainbytes-docs",
+  "version": "0.1.0",
+  "description": "READMEs, docs pages and release notes that read well on the PlainBytes site.",
+  "author": {
+    "name": "PlainBytes",
+    "url": "https://github.com/PlainBytes"
+  },
+  "homepage": "https://github.com/PlainBytes/PlainBytes.Marketplace/tree/main/plugins/plainbytes-docs",
+  "repository": "https://github.com/PlainBytes/PlainBytes.Marketplace",
+  "license": "Apache-2.0",
+  "keywords": [
+    "plainbytes",
+    "docs",
+    "readme",
+    "release-notes"
+  ]
+}

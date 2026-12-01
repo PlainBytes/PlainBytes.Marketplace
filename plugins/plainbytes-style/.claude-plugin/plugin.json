@@ -1,0 +1,20 @@
+{
+  "name": "plainbytes-style",
+  "version": "0.1.0",
+  "description": "The PlainBytes style guide and skills that apply it to web, .NET and docs.",
+  "author": {
+    "name": "PlainBytes",
+    "url": "https://github.com/PlainBytes"
+  },
+  "homepage": "https://github.com/PlainBytes/PlainBytes.Marketplace/tree/main/plugins/plainbytes-style",
+  "repository": "https://github.com/PlainBytes/PlainBytes.Marketplace",
+  "license": "Apache-2.0",
+  "keywords": [
+    "plainbytes",
+    "style",
+    "design-tokens",
+    "css",
+    "avalonia",
+    "blazor"
+  ]
+}

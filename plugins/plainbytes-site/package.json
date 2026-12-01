@@ -1,0 +1,13 @@
+{
+  "name": "plainbytes-site",
+  "version": "0.1.0",
+  "description": "Join a project to the PlainBytes site: manifest and release notification.",
+  "type": "module",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PlainBytes/PlainBytes.Marketplace.git",
+    "directory": "plugins/plainbytes-site"
+  }
+}

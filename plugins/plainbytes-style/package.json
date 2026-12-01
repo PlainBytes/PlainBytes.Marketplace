@@ -1,0 +1,13 @@
+{
+  "name": "plainbytes-style",
+  "version": "0.1.0",
+  "description": "The PlainBytes style guide and skills that apply it to web, .NET and docs.",
+  "type": "module",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PlainBytes/PlainBytes.Marketplace.git",
+    "directory": "plugins/plainbytes-style"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "name": "plainbytes",
+  "owner": {
+    "name": "PlainBytes"
+  },
+  "metadata": {
+    "description": "PlainBytes standards for style, docs, releases and repos, as agent skills."
+  },
+  "plugins": [
+    {
+      "name": "plainbytes-style",
+      "source": "./plugins/plainbytes-style",
+      "description": "The PlainBytes style guide and skills that apply it to web, .NET and docs.",
+      "version": "0.1.0",
+      "author": {
+        "name": "PlainBytes",
+        "url": "https://github.com/PlainBytes"
+      },
+      "homepage": "https://github.com/PlainBytes/PlainBytes.Marketplace/tree/main/plugins/plainbytes-style",
+      "repository": "https://github.com/PlainBytes/PlainBytes.Marketplace",
+      "license": "Apache-2.0",
+      "keywords": [
+        "plainbytes",
+        "style",
+        "design-tokens",
+        "css",
+        "avalonia",
+        "blazor"
+      ],
+      "category": "development"
+    },
+    {
+      "name": "plainbytes-site",
+      "source": "./plugins/plainbytes-site",
+      "description": "Join a project to the PlainBytes site: manifest and release notification.",
+      "version": "0.1.0",
+      "author": {
+        "name": "PlainBytes",
+        "url": "https://github.com/PlainBytes"
+      },
+      "homepage": "https://github.com/PlainBytes/PlainBytes.Marketplace/tree/main/plugins/plainbytes-site",
+      "repository": "https://github.com/PlainBytes/PlainBytes.Marketplace",
+      "license": "Apache-2.0",
+      "keywords": [
+        "plainbytes",
+        "site",
+        "github-pages"
+      ],
+      "category": "development"
+    },
+    {
+      "name": "plainbytes-docs",
+      "source": "./plugins/plainbytes-docs",
+      "description": "READMEs, docs pages and release notes that read well on the PlainBytes site.",
+      "version": "0.1.0",
+      "author": {
+        "name": "PlainBytes",
+        "url": "https://github.com/PlainBytes"
+      },
+      "homepage": "https://github.com/PlainBytes/PlainBytes.Marketplace/tree/main/plugins/plainbytes-docs",
+      "repository": "https://github.com/PlainBytes/PlainBytes.Marketplace",
+      "license": "Apache-2.0",
+      "keywords": [
+        "plainbytes",
+        "docs",
+        "readme",
+        "release-notes"
+      ],
+      "category": "development"
+    },
+    {
+      "name": "plainbytes-repo",
+      "source": "./plugins/plainbytes-repo",
+      "description": "Repo scaffolding and CI, release and publish workflows for PlainBytes projects.",
+      "version": "0.1.0",
+      "author": {
+        "name": "PlainBytes",
+        "url": "https://github.com/PlainBytes"
+      },
+      "homepage": "https://github.com/PlainBytes/PlainBytes.Marketplace/tree/main/plugins/plainbytes-repo",
+      "repository": "https://github.com/PlainBytes/PlainBytes.Marketplace",
+      "license": "Apache-2.0",
+      "keywords": [
+        "plainbytes",
+        "scaffolding",
+        "github-actions",
+        "ci"
+      ],
+      "category": "development"
+    }
+  ]
+}
