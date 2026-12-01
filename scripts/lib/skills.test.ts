@@ -99,3 +99,10 @@ test('links inside inline code are examples, not references', async () => {
   await writeFile(alphaSkill(dir), skill('alpha-skill', '# T\n\nWrite `[home](../index.md)` to link home.\n'));
   assert.deepEqual(await validate(dir), []);
 });
+
+test('skill folder without SKILL.md', async () => {
+  const dir = await fresh();
+  await mkdir(join(dir, 'plugins/alpha/skills/half-done/assets'), { recursive: true });
+  const problems = await validate(dir);
+  assert.ok(problems.some((p) => p.includes('plugins/alpha/skills/half-done') && p.includes('SKILL.md')), problems.join('\n'));
+});

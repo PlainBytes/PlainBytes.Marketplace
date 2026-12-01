@@ -15,6 +15,12 @@ export async function validate(root: string): Promise<string[]> {
   for (const f of folders) if (!listed.has(f)) problems.push(`plugins/${f}: folder is not listed in marketplace.yml`);
   const owners = new Map<string, string[]>();
   for (const plugin of marketplace.plugins) {
+    const skillsRoot = join(root, 'plugins', plugin, 'skills');
+    if (existsSync(skillsRoot)) {
+      for (const e of await readdir(skillsRoot, { withFileTypes: true })) {
+        if (e.isDirectory() && !existsSync(join(skillsRoot, e.name, 'SKILL.md'))) problems.push(`plugins/${plugin}/skills/${e.name}: folder has no SKILL.md`);
+      }
+    }
     const skillDirs = await listSkillDirs(join(root, 'plugins', plugin));
     if (!skillDirs.length) problems.push(`plugins/${plugin}: has no skills`);
     for (const dir of skillDirs) {
