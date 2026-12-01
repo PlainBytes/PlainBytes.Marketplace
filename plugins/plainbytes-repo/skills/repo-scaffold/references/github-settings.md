@@ -131,7 +131,7 @@ Apply it only after the CI and security workflows have run on the default branch
 These need an org owner and apply to every repo, so print them for the person rather than changing them:
 
 - Require two-factor authentication for all members (**Organization settings → Authentication security**). Branch rules are only as strong as the weakest maintainer account.
-- Let only owners create public repos, so a new repo can't skip this setup: `gh api -X PATCH orgs/<owner> -F members_can_create_public_repositories=false`. This needs the `admin:org` token scope (`gh auth refresh -s admin:org`).
+- Let only owners create repos, so a new repo can't skip this setup: `gh api -X PATCH orgs/<owner> -F members_can_create_repositories=false`. This needs the `admin:org` token scope (`gh auth refresh -s admin:org`). Turning off only public repos fails with "Private-only repository creation policy is not allowed for this organization".
 
 ## 8. Check
 
