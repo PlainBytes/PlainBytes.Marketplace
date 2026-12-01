@@ -34,6 +34,7 @@ jobs:
       - run: npm run validate
       - run: node scripts/pending-releases.ts --check-bumps
       - name: Create releases
+        id: create
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,4 +44,13 @@ jobs:
             tag=$(jq -r .tag <<<"$line")
             jq -r .notes <<<"$line" > notes.md
             gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
           done < pending.jsonl
+      # Releases made with GITHUB_TOKEN don't trigger notify-site.yml, so tell the site here.
+      - name: Notify site
+        if: steps.create.outputs.tag != ''
+        run: gh api repos/PlainBytes/PlainBytes.github.io/dispatches -f event_type=project-released -f "client_payload[repo]=$REPO" -f "client_payload[tag]=$TAG"
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.create.outputs.tag }}

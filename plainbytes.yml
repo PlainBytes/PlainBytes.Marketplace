@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/PlainBytes/PlainBytes.Marketplace/main/plugins/plainbytes-site/skills/site-onboard/assets/plainbytes.schema.json
+#
+# plainbytes.yml: how this project appears on https://plainbytes.github.io
+# Put it at the repo root. The site reads it at the latest release tag,
+# so changes show up with the next release.
+
+# Required
+name: Marketplace
+summary: Agent skills that apply PlainBytes standards for style, docs, releases and repos to a project.
+
+# Optional
+language: TypeScript
+install: claude plugin marketplace add PlainBytes/PlainBytes.Marketplace
+
+# Docs pages, in sidebar order. Only these files are published.
+# The first one is the docs landing page.
+docs:
+  - docs/harness-formats.md
