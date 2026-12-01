@@ -12,7 +12,7 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 | Team | The org's `maintainers` team has the Maintain role on the repo. `.github/CODEOWNERS` requests its review on every pull request |
 | Actions | `GITHUB_TOKEN` is read-only by default and can't approve pull requests. Every action must be pinned to a full commit SHA |
 | Secret scanning | On, with push protection, non-provider patterns and validity checks |
-| Dependabot | Vulnerability alerts and security updates on. Alerts also turn on the dependency graph, which the `dependency-review` check needs. Without it the check fails with "Dependency review is not supported on this repository" |
+| Dependabot | Vulnerability alerts and security updates on. Alerts also turn on the dependency graph, which the `dependency-review` check needs. Without it the check fails with "Dependency review is not supported on this repository". The graph can take a few minutes to come on after alerts are turned on, so rerun the failed check before looking further |
 | Private vulnerability reporting | On, because `SECURITY.md` sends reporters there |
 | CodeQL | From `.github/workflows/security.yml` (the `ci-workflows` skill). Default setup off, because GitHub rejects workflow results while default setup is on |
 | Branch ruleset `protected` on the default branch | `assets/ruleset.json`, described below |
