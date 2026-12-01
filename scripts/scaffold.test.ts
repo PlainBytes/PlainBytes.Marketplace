@@ -63,3 +63,10 @@ test('ruleset required checks name jobs the templates define', () => {
     for (const [id, job] of Object.entries(parse(readFileSync(join(wf, f), 'utf8')).jobs as Record<string, { name?: string }>)) jobs.add(job.name ?? id);
   for (const c of contexts) assert.ok(jobs.has(c), `required check ${c} is not a job in the ci-workflows templates`);
 });
+
+test('CI templates report a distinct check per ecosystem', () => {
+  const wf = join(root, 'plugins/plainbytes-repo/skills/ci-workflows/assets');
+  const names = ['dotnet', 'node', 'rust'].flatMap((e) =>
+    Object.entries(parse(readFileSync(join(wf, e, 'ci.yml'), 'utf8')).jobs as Record<string, { name?: string }>).map(([id, job]) => job.name ?? id));
+  assert.equal(new Set(names).size, names.length, `duplicate CI check names: ${names.join(', ')}`);
+});

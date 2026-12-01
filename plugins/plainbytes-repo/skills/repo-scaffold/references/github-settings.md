@@ -114,7 +114,7 @@ Apply it only after the CI and security workflows have run on the default branch
    gh api repos/$R/commits/<sha>/check-runs --jq '.check_runs[].name'
    ```
 
-   The templates name the CI job `test` and the security jobs `secrets`, `dependency-review` and `codeql (<language>)`. Leave the CodeQL jobs out, because the `code_scanning` rule covers them. `dependency-review` runs only on pull requests, which is where required checks apply.
+   The CI templates name their job after the ecosystem (`dotnet`, `node`, `rust`), so a repo with several ecosystems reports one check for each. Remove the ones the repo doesn't have. A required check that never reports blocks every pull request, so a leftover name shows up straight away rather than going unnoticed. The security templates name their jobs `secrets`, `dependency-review` and `codeql (<language>)`. Leave the CodeQL jobs out, because the `code_scanning` rule covers them. `dependency-review` runs only on pull requests, which is where required checks apply.
 2. Create it, or update the existing `protected` ruleset in place:
 
    ```sh
@@ -124,6 +124,7 @@ Apply it only after the CI and security workflows have run on the default branch
 
    An update replaces the whole rule list. Keep any rules the existing ruleset has beyond the standard, and name them in the report.
 3. If GitHub rejects `copilot_code_review` or `code_quality` because the feature isn't available to the account, remove that rule, apply the rest and report it.
+   Keep `code_quality` only when GitHub Code Quality is turned on for the repo (**Settings → Code security → Code Quality**). `security.yml` runs CodeQL security analysis, not Code Quality. If Code Quality is off, remove the rule and tell the person how to turn it on, because otherwise pull requests can wait for quality results that never come.
 4. `required_signatures` blocks direct pushes of unsigned commits, including from workflows that commit with `GITHUB_TOKEN` through git. If a workflow pushes to the default branch, tell the person before applying it.
 
 ## 7. Org settings
@@ -141,4 +142,4 @@ gh api repos/$R/rules/branches/<default branch> --jq '[.[].type]'
 
 All the rule types should be listed. This endpoint shows only rules that are in force, so a disabled ruleset shows nothing.
 
-Then open a pull request. It should show the `maintainers` team as a requested reviewer, wait for the required checks, and offer merge commits and squash merging, not rebase.
+Then open a pull request. It should show the `maintainers` team as a requested reviewer, wait for the required checks, and offer merge commits and squash merging, not rebase. If it stays blocked after every check has passed, look at the merge box for a rule that is still waiting, such as Code Quality results, and fix that setting or remove the rule.

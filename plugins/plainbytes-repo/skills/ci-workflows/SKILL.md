@@ -26,7 +26,7 @@ The release flow is always the same: merge to main, then publish a GitHub releas
 ## Steps
 
 1. **Add the security workflow** (above) and set its CodeQL languages.
-2. **Detect the ecosystems** from `*.csproj`/`*.sln*`/`global.json`, `package.json` and `Cargo.toml`. A repo with several (whip-hand has Node and Rust) gets one CI workflow per ecosystem. Alternatively, merge their jobs into one `ci.yml` with one job per ecosystem.
+2. **Detect the ecosystems** from `*.csproj`/`*.sln*`/`global.json`, `package.json` and `Cargo.toml`. A repo with several (whip-hand has Node and Rust) gets one CI workflow per ecosystem. Each template names its job after the ecosystem (`dotnet`, `node`, `rust`), so the checks stay distinct and the ruleset can require each one. Alternatively, merge their jobs into one `ci.yml` with one job per ecosystem.
 3. **Compare before replacing.** Read the existing workflows. Keep project-specific steps the templates lack, such as path filters, matrix builds, extra test suites and packaging of desktop apps. Bring them in line on the points below rather than replacing them wholesale.
 4. **Copy the templates** into `.github/workflows/` and adjust them:
    - .NET: without a `global.json`, replace `global-json-file: global.json` with `dotnet-version: 10.0.x` (or the version the projects target).

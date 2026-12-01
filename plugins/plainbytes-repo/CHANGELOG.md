@@ -6,6 +6,7 @@
 - `repo-scaffold` adds `.github/CODEOWNERS`, which requests a review from the org's `maintainers` team on every pull request, and gives that team the Maintain role.
 - `repo-scaffold` allows only merge commits and squash merging, deletes merged branches, turns the wiki off, makes the Actions token read-only, requires SHA-pinned actions, requires signed commits on the default branch, and prints the org settings (two-factor authentication, only owners create repos) for an owner.
 - `ci-workflows` limits the publishing environments to release tags.
+- The CI templates name their job after the ecosystem (`dotnet`, `node`, `rust`) instead of `test`, so a repo with several ecosystems reports a distinct check for each. Repos already using the templates keep their job names until they adopt the new templates.
 - `ci-workflows` points to those settings and warns that renaming a job means updating the required checks.
 
 ## 0.1.0
