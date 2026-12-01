@@ -36,7 +36,7 @@ export function checkMarkdown(text: string, file: string, skillDir: string, rel:
   if (EMOJI.test(p)) problems.push(`${rel(file)}: contains emoji`);
   if (EXCLAMATION.test(p)) problems.push(`${rel(file)}: exclamation mark in prose`);
   const withoutFences = text.replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, '');
-  for (const m of withoutFences.matchAll(/\]\(([^)\s]+)\)/g)) {
+  for (const m of withoutFences.replace(/`[^`\n]*`/g, '').matchAll(/\]\(([^)\s]+)\)/g)) {
     const target = m[1];
     if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) continue;
     const path = target.split('#')[0];

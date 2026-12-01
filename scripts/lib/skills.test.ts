@@ -93,3 +93,9 @@ test('too long skill', async () => {
   await writeFile(alphaSkill(dir), skill('alpha-skill', '# T\n' + 'line\n'.repeat(510)));
   assert.ok((await validate(dir)).some((p) => p.includes('500 lines')));
 });
+
+test('links inside inline code are examples, not references', async () => {
+  const dir = await fresh();
+  await writeFile(alphaSkill(dir), skill('alpha-skill', '# T\n\nWrite `[home](../index.md)` to link home.\n'));
+  assert.deepEqual(await validate(dir), []);
+});
