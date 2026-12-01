@@ -87,6 +87,8 @@ npm run validate         # skills, links and copy rules
 npm run typecheck
 ```
 
+CI runs all of these on every pull request. `.github/workflows/security.yml` also scans the history for secrets (gitleaks), reviews new dependencies, and runs CodeQL on the TypeScript and the workflows.
+
 
 ## Licence
 

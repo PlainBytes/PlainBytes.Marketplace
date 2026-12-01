@@ -79,3 +79,34 @@ test('ci checks version bumps', () => {
   assert.match(text, /node scripts\/pending-releases\.ts --check-bumps/);
   assert.match(text, /fetch-depth: 0/);
 });
+
+const securityTemplate = join(root, 'plugins/plainbytes-repo/skills/ci-workflows/assets/security.yml');
+
+function checkSecurityWorkflow(file: string, languages: string[]) {
+  const text = readFileSync(file, 'utf8');
+  const wf = parse(text);
+  assert.deepEqual(wf.permissions, { contents: 'read' });
+  assert.ok(wf.on.pull_request !== undefined && wf.on.push && wf.on.schedule, 'runs on PRs, pushes and a schedule');
+  // secrets: gitleaks over the full history, binary verified by checksum
+  const secrets = wf.jobs.secrets;
+  assert.equal(secrets.steps[0].with['fetch-depth'], 0);
+  const runs = secrets.steps.map((s: { run?: string }) => s.run ?? '').join('\n');
+  assert.match(runs, /sha256sum --check/);
+  assert.match(runs, /gitleaks git .*--exit-code 1/);
+  // dependency review only on pull requests
+  assert.equal(wf.jobs['dependency-review'].if, "github.event_name == 'pull_request'");
+  assert.match(text, /fail-on-severity: high/);
+  // CodeQL: the only job allowed to write security events
+  assert.deepEqual(wf.jobs.codeql.permissions, { contents: 'read', 'security-events': 'write', actions: 'read' });
+  assert.deepEqual(wf.jobs.codeql.strategy.matrix.language, languages);
+  for (const [name, job] of Object.entries(wf.jobs) as [string, { permissions?: Record<string, string> }][])
+    if (name !== 'codeql') assert.ok(!JSON.stringify(job.permissions ?? {}).includes('write'), `${name} must not write`);
+}
+
+test('security template: secrets, dependency review and CodeQL', () => {
+  checkSecurityWorkflow(securityTemplate, ['actions']);
+});
+
+test('this repo runs the security workflow for its own languages', () => {
+  checkSecurityWorkflow(join(root, '.github/workflows/security.yml'), ['actions', 'javascript-typescript']);
+});
