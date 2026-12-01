@@ -36,6 +36,13 @@ The release flow is always the same: merge to main, then publish a GitHub releas
    - NuGet: on nuget.org, add a trusted publishing policy for this repo and `publish.yml`, set the repository variable `NUGET_USER` to the account name, and create a `nuget` environment.
    - npm: on npmjs.com, add this repo and `release.yml` as a trusted publisher, and create an `npm` environment. Trusted publishing needs npm 11.5.1 or later, so the template upgrades npm before publishing. Keep that step.
    - crates.io: add a `CARGO_REGISTRY_TOKEN` secret to a `crates-io` environment.
+   - Limit each of these environments to release tags, so only a published release can deploy. You can do this one yourself with admin rights:
+
+     ```sh
+     gh api -X PUT repos/<owner>/<repo>/environments/<env> --input - <<< '{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}'
+     gh api -X POST repos/<owner>/<repo>/environments/<env>/deployment-branch-policies -f name='v[0-9]*' -f type=tag
+     gh api -X POST repos/<owner>/<repo>/environments/<env>/deployment-branch-policies -f name='[0-9]*' -f type=tag
+     ```
 
 ## Rules every workflow follows
 

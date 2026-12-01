@@ -6,18 +6,24 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 
 | Setting | Value |
 |---------|-------|
+| About | A one-sentence description, topics, and the homepage `https://plainbytes.github.io/<slug>/` once the project is on the site (`slug` comes from the site's `projects.yml`) |
+| Merging | Squash only, with the pull request title and body as the commit message. Head branches are deleted after merging, and "Update branch" is on |
+| Wiki | Off. Wiki edits skip pull requests and review, so docs live in `docs/` |
 | Team | The org's `maintainers` team has the Maintain role on the repo. `.github/CODEOWNERS` requests its review on every pull request |
+| Actions | `GITHUB_TOKEN` is read-only by default and can't approve pull requests. Every action must be pinned to a full commit SHA |
 | Secret scanning | On, with push protection, non-provider patterns and validity checks |
 | Dependabot | Vulnerability alerts and security updates on. Alerts also turn on the dependency graph, which the `dependency-review` check needs. Without it the check fails with "Dependency review is not supported on this repository" |
 | Private vulnerability reporting | On, because `SECURITY.md` sends reporters there |
 | CodeQL | From `.github/workflows/security.yml` (the `ci-workflows` skill). Default setup off, because GitHub rejects workflow results while default setup is on |
 | Branch ruleset `protected` on the default branch | `assets/ruleset.json`, described below |
+| Publishing environments | `nuget`, `npm` and `crates-io` deploy only from release tags. The `ci-workflows` skill sets these up |
 
 The ruleset in `assets/ruleset.json`:
 
 - **deletion, non_fast_forward:** nobody deletes or force-pushes the default branch.
-- **pull_request:** every change goes through a pull request, and `CODEOWNERS` requests a review from the `maintainers` team. Approval isn't required, because GitHub doesn't let a sole maintainer approve their own pull request. Once the team has a second member, set `required_approving_review_count` to 1 and `require_code_owner_review` to true.
+- **pull_request:** every change goes through a pull request and is squash-merged. `CODEOWNERS` requests a review from the `maintainers` team. Approval isn't required, because GitHub doesn't let a sole maintainer approve their own pull request. Once the team has a second member, set `required_approving_review_count` to 1 and `require_code_owner_review` to true.
 - **required_status_checks:** the CI and security jobs must pass. `integration_id` 15368 is GitHub Actions, so only a workflow run can satisfy a check.
+- **required_signatures:** every commit on the default branch is signed. Squash merges made on GitHub are signed by GitHub, so this only affects commits pushed some other way.
 - **code_scanning:** blocks merging when CodeQL finds an error, or a security alert of high severity or above.
 - **require_secret_scanning_alert_resolution:** blocks merging until secret scanning alerts are resolved.
 - **code_quality:** blocks merging on GitHub Code Quality errors.
@@ -27,19 +33,45 @@ The ruleset in `assets/ruleset.json`:
 ## 1. Read what's there
 
 ```sh
-gh api repos/$R --jq '.security_and_analysis'
+gh api repos/$R --jq '{description, homepage, topics, has_wiki, delete_branch_on_merge, allow_update_branch, allow_merge_commit, allow_squash_merge, allow_rebase_merge, security_and_analysis}'
+gh api repos/$R/actions/permissions
+gh api repos/$R/actions/permissions/workflow
 gh api repos/$R/private-vulnerability-reporting
 gh api repos/$R/automated-security-fixes
 gh api repos/$R/vulnerability-alerts -i | head -1      # 204 means on, 404 means off
 gh api repos/$R/code-scanning/default-setup --jq .state
-gh api repos/$R/rulesets
 gh api repos/$R/teams --jq '.[] | {slug, permission}'
+gh api repos/$R/rulesets
 gh api repos/$R/rulesets/<id> --jq '{enforcement, rules}'   # for each ruleset listed
 ```
 
 A ruleset whose `enforcement` is `disabled` protects nothing. Report that, because it looks protected in the settings list.
 
-## 2. Maintainers team
+## 2. Repo settings
+
+```sh
+gh api -X PATCH repos/$R --input - <<'EOF'
+{"has_wiki": false,
+ "allow_squash_merge": true, "allow_merge_commit": false, "allow_rebase_merge": false,
+ "squash_merge_commit_title": "PR_TITLE", "squash_merge_commit_message": "PR_BODY",
+ "delete_branch_on_merge": true, "allow_update_branch": true}
+EOF
+gh api -X PUT repos/$R/topics -f 'names[]=<topic>' -f 'names[]=<topic>'
+gh api -X PATCH repos/$R -f description='<one sentence>' -f homepage='https://plainbytes.github.io/<slug>/'
+```
+
+Take the description from the `summary` in `plainbytes.yml` when there is one. Ask the person for topics. Before turning the wiki off, check it has no pages, or ask the person to move them into `docs/` first.
+
+## 3. Actions
+
+```sh
+gh api -X PUT repos/$R/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+gh api -X PUT repos/$R/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
+```
+
+Each workflow still declares the permissions it needs, so the read-only default changes nothing for workflows that follow the `ci-workflows` rules. With SHA pinning required, a run fails if any `uses:` points at a tag or branch. Check the existing workflows first.
+
+## 4. Maintainers team
 
 `CODEOWNERS` only requests reviews from a team that can write to the repo. Create the team if the org doesn't have one, which needs an org owner, and add the maintainers the person names:
 
@@ -50,7 +82,7 @@ gh api -X PUT orgs/<owner>/teams/maintainers/memberships/<login> -f role=maintai
 gh api -X PUT orgs/<owner>/teams/maintainers/repos/$R -f permission=maintain
 ```
 
-## 3. Security settings
+## 5. Security settings
 
 ```sh
 gh api -X PATCH repos/$R --input - <<'EOF'
@@ -71,9 +103,9 @@ When `security.yml` runs CodeQL and default setup is `configured`, turn default 
 gh api -X PATCH repos/$R/code-scanning/default-setup -f state=not-configured
 ```
 
-## 4. The ruleset
+## 6. The ruleset
 
-Apply it only after the CI and security workflows have run on the default branch. Until they exist, every pull request waits for checks and CodeQL results that never arrive.
+Apply it only after the CI and security workflows have run on the default branch, and after step 5. Until then, every pull request waits for checks that never arrive, or `dependency-review` fails.
 
 1. Copy `assets/ruleset.json` to a scratch file and set the `required_status_checks` contexts to the repo's real check names. A check's name is the job's `name:`, or its id when there is none. A matrix job reports one check per value, such as `build (ubuntu-latest)`. List the names from a recent run:
 
@@ -91,13 +123,21 @@ Apply it only after the CI and security workflows have run on the default branch
 
    An update replaces the whole rule list. Keep any rules the existing ruleset has beyond the standard, and name them in the report.
 3. If GitHub rejects `copilot_code_review` or `code_quality` because the feature isn't available to the account, remove that rule, apply the rest and report it.
+4. `required_signatures` blocks direct pushes of unsigned commits, including from workflows that commit with `GITHUB_TOKEN` through git. If a workflow pushes to the default branch, tell the person before applying it.
 
-## 5. Check
+## 7. Org settings
+
+These need an org owner and apply to every repo, so print them for the person rather than changing them:
+
+- Require two-factor authentication for all members (**Organization settings → Authentication security**). Branch rules are only as strong as the weakest maintainer account.
+- Let only owners create public repos, so a new repo can't skip this setup: `gh api -X PATCH orgs/<owner> -F members_can_create_public_repositories=false`. This needs the `admin:org` token scope (`gh auth refresh -s admin:org`).
+
+## 8. Check
 
 ```sh
 gh api repos/$R/rules/branches/<default branch> --jq '[.[].type]'
 ```
 
-Then open a pull request. It should show the `maintainers` team as a requested reviewer and wait for the required checks.
-
 All the rule types should be listed. This endpoint shows only rules that are in force, so a disabled ruleset shows nothing.
+
+Then open a pull request. It should show the `maintainers` team as a requested reviewer, wait for the required checks, and offer only squash merging.
