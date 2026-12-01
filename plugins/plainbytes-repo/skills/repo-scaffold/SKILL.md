@@ -1,6 +1,6 @@
 ---
 name: repo-scaffold
-description: Add the standard PlainBytes repository files to a new or existing repo, including the LICENSE, SECURITY.md, CODE_OF_CONDUCT.md, .editorconfig, Dependabot config, and issue and pull request templates, without overwriting what is already there, then the GitHub settings, such as squash-only merging, read-only Actions tokens, the maintainers team as reviewer on every pull request, secret scanning, Dependabot alerts, private vulnerability reporting and a branch ruleset that requires pull requests and passing checks. Use when creating a PlainBytes repo, when asked to bring a repo up to PlainBytes standards, to protect the main branch, or to check which standard files or settings a repo is missing.
+description: Add the standard PlainBytes repository files to a new or existing repo, including the LICENSE, SECURITY.md, CODE_OF_CONDUCT.md, .editorconfig, Dependabot config, and issue and pull request templates, without overwriting what is already there, then the GitHub settings, such as merge and squash merging only, read-only Actions tokens, the maintainers team as reviewer on every pull request, secret scanning, Dependabot alerts, private vulnerability reporting and a branch ruleset that requires pull requests and passing checks. Use when creating a PlainBytes repo, when asked to bring a repo up to PlainBytes standards, to protect the main branch, or to check which standard files or settings a repo is missing.
 ---
 
 # Scaffold a PlainBytes repo

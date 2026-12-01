@@ -49,7 +49,7 @@ test('ruleset asset protects the default branch with pull requests and required 
   const types = r.rules.map((x: { type: string }) => x.type);
   for (const t of ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks', 'required_signatures', 'code_scanning', 'require_secret_scanning_alert_resolution'])
     assert.ok(types.includes(t), `missing rule ${t}`);
-  assert.deepEqual(r.rules.find((x: { type: string }) => x.type === 'pull_request').parameters.allowed_merge_methods, ['squash']);
+  assert.deepEqual(r.rules.find((x: { type: string }) => x.type === 'pull_request').parameters.allowed_merge_methods, ['merge', 'squash']);
   const checks = r.rules.find((x: { type: string }) => x.type === 'required_status_checks').parameters.required_status_checks;
   for (const c of checks) assert.equal(c.integration_id, 15368, `${c.context} must come from GitHub Actions`);
 });

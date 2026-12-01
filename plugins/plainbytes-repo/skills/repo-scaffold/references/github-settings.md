@@ -7,7 +7,7 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 | Setting | Value |
 |---------|-------|
 | About | A one-sentence description, topics, and the homepage `https://plainbytes.github.io/<slug>/` once the project is on the site (`slug` comes from the site's `projects.yml`) |
-| Merging | Squash only, with the pull request title and body as the commit message. Head branches are deleted after merging, and "Update branch" is on |
+| Merging | Merge commits and squash, both titled from the pull request. Rebase merging is off, because the ruleset requires signed commits. Head branches are deleted after merging, and "Update branch" is on |
 | Wiki | Off. Wiki edits skip pull requests and review, so docs live in `docs/` |
 | Team | The org's `maintainers` team has the Maintain role on the repo. `.github/CODEOWNERS` requests its review on every pull request |
 | Actions | `GITHUB_TOKEN` is read-only by default and can't approve pull requests. Every action must be pinned to a full commit SHA |
@@ -21,9 +21,9 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 The ruleset in `assets/ruleset.json`:
 
 - **deletion, non_fast_forward:** nobody deletes or force-pushes the default branch.
-- **pull_request:** every change goes through a pull request and is squash-merged. `CODEOWNERS` requests a review from the `maintainers` team. Approval isn't required, because GitHub doesn't let a sole maintainer approve their own pull request. Once the team has a second member, set `required_approving_review_count` to 1 and `require_code_owner_review` to true.
+- **pull_request:** every change goes through a pull request, merged with a merge commit or squashed. `CODEOWNERS` requests a review from the `maintainers` team. Approval isn't required, because GitHub doesn't let a sole maintainer approve their own pull request. Once the team has a second member, set `required_approving_review_count` to 1 and `require_code_owner_review` to true.
 - **required_status_checks:** the CI and security jobs must pass. `integration_id` 15368 is GitHub Actions, so only a workflow run can satisfy a check.
-- **required_signatures:** every commit on the default branch is signed. Squash merges made on GitHub are signed by GitHub, so this only affects commits pushed some other way.
+- **required_signatures:** every commit on the default branch is signed. Merge commits and squash merges made on GitHub are signed by GitHub, so this only affects commits pushed some other way.
 - **code_scanning:** blocks merging when CodeQL finds an error, or a security alert of high severity or above.
 - **require_secret_scanning_alert_resolution:** blocks merging until secret scanning alerts are resolved.
 - **code_quality:** blocks merging on GitHub Code Quality errors.
@@ -52,8 +52,9 @@ A ruleset whose `enforcement` is `disabled` protects nothing. Report that, becau
 ```sh
 gh api -X PATCH repos/$R --input - <<'EOF'
 {"has_wiki": false,
- "allow_squash_merge": true, "allow_merge_commit": false, "allow_rebase_merge": false,
+ "allow_squash_merge": true, "allow_merge_commit": true, "allow_rebase_merge": false,
  "squash_merge_commit_title": "PR_TITLE", "squash_merge_commit_message": "PR_BODY",
+ "merge_commit_title": "PR_TITLE", "merge_commit_message": "PR_BODY",
  "delete_branch_on_merge": true, "allow_update_branch": true}
 EOF
 gh api -X PUT repos/$R/topics -f 'names[]=<topic>' -f 'names[]=<topic>'
@@ -140,4 +141,4 @@ gh api repos/$R/rules/branches/<default branch> --jq '[.[].type]'
 
 All the rule types should be listed. This endpoint shows only rules that are in force, so a disabled ruleset shows nothing.
 
-Then open a pull request. It should show the `maintainers` team as a requested reviewer, wait for the required checks, and offer only squash merging.
+Then open a pull request. It should show the `maintainers` team as a requested reviewer, wait for the required checks, and offer merge commits and squash merging, not rebase.
