@@ -19,14 +19,14 @@ Every repo also gets `assets/security.yml` as `.github/workflows/security.yml`, 
 - **Dependency review:** on pull requests, it fails when a change adds a dependency with a known high or critical vulnerability. This needs the dependency graph, which is on by default for public repos.
 - **CodeQL:** `security-extended` queries for each language in the matrix. Keep `actions`, which checks the workflows themselves, and add the repo's languages (`csharp`, `javascript-typescript`, `rust`). All of them run with `build-mode: none`, so no build step is needed.
 
-Also turn on secret scanning with push protection and private vulnerability reporting in the repo's settings (**Settings → Advanced Security**). These are free for public repos and block a leaked secret before it lands.
+The repo's GitHub settings come from the `repo-scaffold` skill: secret scanning with push protection, private vulnerability reporting, and a branch ruleset that makes the CI and security jobs required checks. When you rename a job, update the ruleset's required checks too, or pull requests wait for a check that never reports.
 
 The release flow is always the same: merge to main, then publish a GitHub release whose tag is the version. Publishing runs from the `release: published` event. The `site-onboard` skill's `notify-site.yml` listens to the same event.
 
 ## Steps
 
 1. **Add the security workflow** (above) and set its CodeQL languages.
-2. **Detect the ecosystems** from `*.csproj`/`*.sln*`/`global.json`, `package.json` and `Cargo.toml`. A repo with several (whip-hand has Node and Rust) gets one CI workflow per ecosystem. Alternatively, merge their jobs into one `ci.yml` with one job per ecosystem.
+2. **Detect the ecosystems** from `*.csproj`/`*.sln*`/`global.json`, `package.json` and `Cargo.toml`. A repo with several (whip-hand has Node and Rust) gets one CI workflow per ecosystem. Each template names its job after the ecosystem (`dotnet`, `node`, `rust`), so the checks stay distinct and the ruleset can require each one. Alternatively, merge their jobs into one `ci.yml` with one job per ecosystem.
 3. **Compare before replacing.** Read the existing workflows. Keep project-specific steps the templates lack, such as path filters, matrix builds, extra test suites and packaging of desktop apps. Bring them in line on the points below rather than replacing them wholesale.
 4. **Copy the templates** into `.github/workflows/` and adjust them:
    - .NET: without a `global.json`, replace `global-json-file: global.json` with `dotnet-version: 10.0.x` (or the version the projects target).
@@ -36,6 +36,13 @@ The release flow is always the same: merge to main, then publish a GitHub releas
    - NuGet: on nuget.org, add a trusted publishing policy for this repo and `publish.yml`, set the repository variable `NUGET_USER` to the account name, and create a `nuget` environment.
    - npm: on npmjs.com, add this repo and `release.yml` as a trusted publisher, and create an `npm` environment. Trusted publishing needs npm 11.5.1 or later, so the template upgrades npm before publishing. Keep that step.
    - crates.io: add a `CARGO_REGISTRY_TOKEN` secret to a `crates-io` environment.
+   - Limit each of these environments to release tags, so only a published release can deploy. You can do this one yourself with admin rights:
+
+     ```sh
+     gh api -X PUT repos/<owner>/<repo>/environments/<env> --input - <<< '{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}'
+     gh api -X POST repos/<owner>/<repo>/environments/<env>/deployment-branch-policies -f name='v[0-9]*' -f type=tag
+     gh api -X POST repos/<owner>/<repo>/environments/<env>/deployment-branch-policies -f name='[0-9]*' -f type=tag
+     ```
 
 ## Rules every workflow follows
 
