@@ -1,5 +1,5 @@
 name: plainbytes-docs
-version: 0.1.0
+version: 0.2.0
 displayName: PlainBytes docs
 description: "READMEs, docs pages and release notes that read well on the PlainBytes site."
 keywords: [plainbytes, docs, readme, release-notes]

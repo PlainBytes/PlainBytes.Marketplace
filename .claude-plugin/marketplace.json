@@ -52,7 +52,7 @@
       "name": "plainbytes-docs",
       "source": "./plugins/plainbytes-docs",
       "description": "READMEs, docs pages and release notes that read well on the PlainBytes site.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": {
         "name": "PlainBytes",
         "url": "https://github.com/PlainBytes"
@@ -72,7 +72,7 @@
       "name": "plainbytes-repo",
       "source": "./plugins/plainbytes-repo",
       "description": "Repo scaffolding and CI, release and publish workflows for PlainBytes projects.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "author": {
         "name": "PlainBytes",
         "url": "https://github.com/PlainBytes"

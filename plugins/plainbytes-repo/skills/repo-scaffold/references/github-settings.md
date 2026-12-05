@@ -15,6 +15,7 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 | Dependabot | Vulnerability alerts and security updates on. Alerts also turn on the dependency graph, which the `dependency-review` check needs. Without it the check fails with "Dependency review is not supported on this repository". The graph can take a few minutes to come on after alerts are turned on, so rerun the failed check before looking further |
 | Private vulnerability reporting | On, because `SECURITY.md` sends reporters there |
 | CodeQL | From `.github/workflows/security.yml` (the `ci-workflows` skill). Default setup off, because GitHub rejects workflow results while default setup is on |
+| Labels | `breaking`, `feature`, `fix`, `docs`, `dependencies` and `skip-changelog`, which `.github/release.yml` turns into release notes sections. Each pull request carries one, as the `git-conventions` skill says |
 | Branch ruleset `protected` on the default branch | `assets/ruleset.json`, described below |
 | Tag rulesets on release tags | `assets/tag-ruleset.json` and `assets/tag-creation-ruleset.json`, described below |
 | Immutable releases | On. Once a release is published, its tag and files can't change |
@@ -73,6 +74,19 @@ gh api -X PATCH repos/$R -f description='<one sentence>' -f homepage='https://pl
 
 Take the description from the `summary` in `plainbytes.yml` when there is one. Ask the person for topics. Before turning the wiki off, check it has no pages, or ask the person to move them into `docs/` first.
 
+Then create the release labels, which `.github/release.yml` and the `conventions` check use. `--force` updates a label that already exists instead of failing:
+
+```sh
+gh label create breaking --force --color B60205 --description "Needs users to change their code or config"
+gh label create feature --force --color 0E8A16 --description "New behaviour"
+gh label create fix --force --color 1D76DB --description "Bug fix"
+gh label create docs --force --color 5319E7 --description "Docs users might want to know about"
+gh label create dependencies --force --color 0366D6 --description "Dependency update"
+gh label create skip-changelog --force --color EDEDED --description "Left out of the release notes"
+```
+
+Leave the repo's other labels alone. Dependabot adds `dependencies` to its pull requests, from `.github/dependabot.yml`.
+
 ## 3. Actions
 
 ```sh
@@ -124,7 +138,7 @@ Apply it only after the CI and security workflows have run on the default branch
    gh api repos/$R/commits/<sha>/check-runs --jq '.check_runs[].name'
    ```
 
-   The CI templates name their job after the ecosystem (`dotnet`, `node`, `rust`), so a repo with several ecosystems reports one check for each. Remove the ones the repo doesn't have. A required check that never reports blocks every pull request, so a leftover name shows up straight away rather than going unnoticed. The security templates name their jobs `secrets`, `dependency-review` and `codeql (<language>)`. Leave the CodeQL jobs out, because the `code_scanning` rule covers them. `dependency-review` runs only on pull requests, which is where required checks apply.
+   The CI templates name their job after the ecosystem (`dotnet`, `node`, `rust`), so a repo with several ecosystems reports one check for each. Remove the ones the repo doesn't have. A required check that never reports blocks every pull request, so a leftover name shows up straight away rather than going unnoticed. The security templates name their jobs `secrets`, `dependency-review` and `codeql (<language>)`, and the conventions template names its job `conventions`. Keep `conventions` only when `.github/workflows/conventions.yml` exists and the labels from step 2 do. Leave the CodeQL jobs out, because the `code_scanning` rule covers them. `dependency-review` runs only on pull requests, which is where required checks apply.
 2. Create it, or update the existing `protected` ruleset in place:
 
    ```sh
