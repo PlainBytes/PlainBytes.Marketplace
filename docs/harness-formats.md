@@ -29,3 +29,11 @@ Modelled on an existing OpenCode plugin that registers its skills the same way.
   - v2 (`setup(ctx)`): `ctx.skill.transform(draft => draft.add({ id, name, description, path, content }))` once per `skills/<id>/SKILL.md`. A throw inside `draft.add` disables the whole plugin, so each add is wrapped.
 - Skill ids are global in OpenCode (there's no plugin namespace), so skill names must not collide across plugins. `npm run validate` checks this.
 - Install: clone the repo, then list each plugin dir in `opencode.json`: `"plugins": ["/abs/path/PlainBytes.Marketplace/plugins/plainbytes-style"]` (v2) or `"plugin": [...]` (v1). npm git URLs can't point at a subdirectory, so there's no direct git install.
+
+## Hooks
+
+Only `plainbytes-dev` ships hooks. They make the agent use its `dev-workflow` skill at the moments it tends to skip it. They are hand-written, not generated. Checked 5 Dec 2026.
+
+- Claude Code discovers `plugins/<name>/hooks/hooks.json` with no manifest entry, and sets `CLAUDE_PLUGIN_ROOT` for the commands. `SessionStart` (matcher `startup|resume|clear|compact`, so it also fires after a context summary) and `PostToolUse` on `ExitPlanMode` print `{ "hookSpecificOutput": { "hookEventName", "additionalContext" } }`. Checked with `claude plugin validate`.
+- GitHub Copilot CLI reads the same `hooks/hooks.json` from legacy-format plugins, sets `COPILOT_CLI=1`, and takes `additionalContext` at the top level of the output. The script handles both shapes. Copilot has no `ExitPlanMode` tool, so only the session start hook applies there. Modelled on an existing plugin that ships one `hooks.json` to both, not yet tried in Copilot.
+- OpenCode doesn't read `hooks.json`. The generated `index.js` would need its own session hooks. To do.
