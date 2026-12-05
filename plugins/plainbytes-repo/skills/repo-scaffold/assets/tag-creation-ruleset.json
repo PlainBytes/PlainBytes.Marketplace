@@ -1,0 +1,10 @@
+{
+  "name": "release-tag-creation",
+  "target": "tag",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/tags/v[0-9]*", "refs/tags/[0-9]*"], "exclude": [] } },
+  "bypass_actors": [],
+  "rules": [
+    { "type": "creation" }
+  ]
+}

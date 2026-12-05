@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- `repo-scaffold` protects release tags with two tag rulesets: `release-tags` (`assets/tag-ruleset.json`) stops anyone deleting or moving a release tag, and `release-tag-creation` (`assets/tag-creation-ruleset.json`) lets only the `maintainers` team create one.
+- `repo-scaffold` turns on immutable releases, so a published release's tag and files can't change.
+- The publishing environments (`nuget`, `npm`, `crates-io`) wait for the `maintainers` team to approve each deployment. `ci-workflows` sets this up with the environment, and `repo-scaffold` checks it.
+- `repo-scaffold` checks that the head branch is deleted after the test pull request merges.
+
 ## 0.2.0
 
 - `repo-scaffold` now sets up the GitHub settings: secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting, and a `protected` branch ruleset (`assets/ruleset.json`) that requires pull requests, passing CI and security checks, clean CodeQL and resolved secret scanning alerts.

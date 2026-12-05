@@ -19,7 +19,7 @@ Every repo also gets `assets/security.yml` as `.github/workflows/security.yml`, 
 - **Dependency review:** on pull requests, it fails when a change adds a dependency with a known high or critical vulnerability. This needs the dependency graph, which is on by default for public repos.
 - **CodeQL:** `security-extended` queries for each language in the matrix. Keep `actions`, which checks the workflows themselves, and add the repo's languages (`csharp`, `javascript-typescript`, `rust`). All of them run with `build-mode: none`, so no build step is needed.
 
-The repo's GitHub settings come from the `repo-scaffold` skill: secret scanning with push protection, private vulnerability reporting, and a branch ruleset that makes the CI and security jobs required checks. When you rename a job, update the ruleset's required checks too, or pull requests wait for a check that never reports.
+The repo's GitHub settings come from the `repo-scaffold` skill: secret scanning with push protection, private vulnerability reporting, a branch ruleset that makes the CI and security jobs required checks, tag rulesets that let only maintainers create release tags and nobody move or delete them, and immutable releases. When you rename a job, update the ruleset's required checks too, or pull requests wait for a check that never reports.
 
 The release flow is always the same: merge to main, then publish a GitHub release whose tag is the version. Publishing runs from the `release: published` event. The `site-onboard` skill's `notify-site.yml` listens to the same event.
 
@@ -36,13 +36,20 @@ The release flow is always the same: merge to main, then publish a GitHub releas
    - NuGet: on nuget.org, add a trusted publishing policy for this repo and `publish.yml`, set the repository variable `NUGET_USER` to the account name, and create a `nuget` environment.
    - npm: on npmjs.com, add this repo and `release.yml` as a trusted publisher, and create an `npm` environment. Trusted publishing needs npm 11.5.1 or later, so the template upgrades npm before publishing. Keep that step.
    - crates.io: add a `CARGO_REGISTRY_TOKEN` secret to a `crates-io` environment.
-   - Limit each of these environments to release tags, so only a published release can deploy. You can do this one yourself with admin rights:
+   - Limit each of these environments to release tags, and make each deployment wait for the `maintainers` team to approve it, so only a published release that a maintainer has checked can publish. You can do this one yourself with admin rights. `prevent_self_review` stays false, so a sole maintainer can approve their own release:
 
      ```sh
-     gh api -X PUT repos/<owner>/<repo>/environments/<env> --input - <<< '{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}'
+     TEAM_ID=$(gh api orgs/<owner>/teams/maintainers --jq .id)
+     gh api -X PUT repos/<owner>/<repo>/environments/<env> --input - <<EOF
+     {"wait_timer": 0, "prevent_self_review": false,
+      "reviewers": [{"type": "Team", "id": $TEAM_ID}],
+      "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+     EOF
      gh api -X POST repos/<owner>/<repo>/environments/<env>/deployment-branch-policies -f name='v[0-9]*' -f type=tag
      gh api -X POST repos/<owner>/<repo>/environments/<env>/deployment-branch-policies -f name='[0-9]*' -f type=tag
      ```
+
+     If the repo tags releases another way, such as `<package>@<version>`, use that pattern instead, and the same one in the `repo-scaffold` tag rulesets. The tag rulesets decide who can create a matching tag, so the two have to agree.
 
 ## Rules every workflow follows
 

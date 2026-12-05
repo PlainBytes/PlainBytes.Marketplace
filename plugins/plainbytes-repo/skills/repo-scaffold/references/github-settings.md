@@ -16,7 +16,9 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 | Private vulnerability reporting | On, because `SECURITY.md` sends reporters there |
 | CodeQL | From `.github/workflows/security.yml` (the `ci-workflows` skill). Default setup off, because GitHub rejects workflow results while default setup is on |
 | Branch ruleset `protected` on the default branch | `assets/ruleset.json`, described below |
-| Publishing environments | `nuget`, `npm` and `crates-io` deploy only from release tags. The `ci-workflows` skill sets these up |
+| Tag rulesets on release tags | `assets/tag-ruleset.json` and `assets/tag-creation-ruleset.json`, described below |
+| Immutable releases | On. Once a release is published, its tag and files can't change |
+| Publishing environments | `nuget`, `npm` and `crates-io` deploy only from release tags, and only after the `maintainers` team approves the run. The `ci-workflows` skill creates them, and step 8 adds the approval |
 
 The ruleset in `assets/ruleset.json`:
 
@@ -30,6 +32,11 @@ The ruleset in `assets/ruleset.json`:
 - **copilot_code_review:** asks Copilot to review each pull request. It doesn't block merging.
 - **bypass_actors** is empty, so the rules apply to admins too.
 
+The tag rulesets cover release tags, `v1.2.3` and `1.2.3` by default. The publishing environments trust any tag that matches, so whoever can push one can publish.
+
+- **`release-tags`** (`assets/tag-ruleset.json`): **deletion, update, non_fast_forward**, so nobody deletes or moves a release tag. `bypass_actors` is empty. To fix a wrong tag, release a new version.
+- **`release-tag-creation`** (`assets/tag-creation-ruleset.json`): **creation**, so only the `maintainers` team can create a release tag, which includes publishing a release with a new tag. Step 7 adds the team as the only bypass actor. It's a separate ruleset because a bypass actor skips every rule in its ruleset, and maintainers mustn't be able to delete or move tags either.
+
 ## 1. Read what's there
 
 ```sh
@@ -42,7 +49,10 @@ gh api repos/$R/vulnerability-alerts -i | head -1      # 204 means on, 404 means
 gh api repos/$R/code-scanning/default-setup --jq .state
 gh api repos/$R/teams --jq '.[] | {slug, permission}'
 gh api repos/$R/rulesets
-gh api repos/$R/rulesets/<id> --jq '{enforcement, rules}'   # for each ruleset listed
+gh api repos/$R/rulesets/<id> --jq '{enforcement, conditions, bypass_actors, rules}'   # for each ruleset listed
+gh api repos/$R/immutable-releases
+gh api repos/$R/environments --jq '.environments[] | {name, protection_rules, deployment_branch_policy}'
+git ls-remote --tags origin | head -20
 ```
 
 A ruleset whose `enforcement` is `disabled` protects nothing. Report that, because it looks protected in the settings list.
@@ -127,19 +137,61 @@ Apply it only after the CI and security workflows have run on the default branch
    Keep `code_quality` only when GitHub Code Quality is turned on for the repo (**Settings → Code security → Code Quality**). `security.yml` runs CodeQL security analysis, not Code Quality. If Code Quality is off, remove the rule and tell the person how to turn it on, because otherwise pull requests can wait for quality results that never come.
 4. `required_signatures` blocks direct pushes of unsigned commits, including from workflows that commit with `GITHUB_TOKEN` through git. If a workflow pushes to the default branch, tell the person before applying it.
 
-## 7. Org settings
+## 7. Tag rulesets and immutable releases
+
+1. Look at the repo's tags. If its releases use another scheme, such as `<package>@<version>`, change `include` in both tag rulesets to match, for example `refs/tags/*@*`. Use the same patterns as the publishing environments.
+2. Check for workflows that create tags or releases with `GITHUB_TOKEN`, such as `gh release create` in a workflow. They can't bypass the creation rule, so they would start failing. In that case leave out `release-tag-creation`, apply `release-tags` alone and tell the person.
+3. Apply both, with the `maintainers` team as the bypass actor for creation:
+
+   ```sh
+   gh api -X POST repos/$R/rulesets --input assets/tag-ruleset.json
+   TEAM_ID=$(gh api orgs/<owner>/teams/maintainers --jq .id)
+   jq --argjson id "$TEAM_ID" '.bypass_actors = [{"actor_id": $id, "actor_type": "Team", "bypass_mode": "always"}]' \
+     assets/tag-creation-ruleset.json | gh api -X POST repos/$R/rulesets --input -
+   ```
+
+   Use `-X PUT repos/$R/rulesets/<id>` instead when a ruleset of that name exists, keeping its extra rules as in step 6.
+4. Turn on immutable releases:
+
+   ```sh
+   gh api -X PUT repos/$R/immutable-releases
+   ```
+
+   It applies to releases published from now on. A published release can't take new files, so a workflow that runs `gh release upload` after publishing has to attach them when it creates the release, as a draft that it publishes last. Check the release workflows before turning it on.
+
+## 8. Publishing environments
+
+Every environment the publish workflows use (`nuget`, `npm`, `crates-io`) deploys only from release tags and waits for the `maintainers` team to approve. `prevent_self_review` stays false, so a sole maintainer can approve their own release. A `PUT` replaces the environment's whole protection, so it sets both:
+
+```sh
+TEAM_ID=$(gh api orgs/<owner>/teams/maintainers --jq .id)
+gh api -X PUT repos/$R/environments/<env> --input - <<EOF
+{"wait_timer": 0, "prevent_self_review": false,
+ "reviewers": [{"type": "Team", "id": $TEAM_ID}],
+ "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+EOF
+gh api repos/$R/environments/<env>/deployment-branch-policies --jq '.branch_policies[] | {name, type}'
+```
+
+If the tag policies are missing, add them with the commands in the `ci-workflows` skill. Required reviewers need a public repo, or a paid plan for a private one. If GitHub rejects them, apply the rest and report it.
+
+## 9. Org settings
 
 These need an org owner and apply to every repo, so print them for the person rather than changing them:
 
 - Require two-factor authentication for all members (**Organization settings → Authentication security**). Branch rules are only as strong as the weakest maintainer account.
 - Let only owners create repos, so a new repo can't skip this setup: `gh api -X PATCH orgs/<owner> -F members_can_create_repositories=false`. This needs the `admin:org` token scope (`gh auth refresh -s admin:org`). Turning off only public repos fails with "Private-only repository creation policy is not allowed for this organization".
 
-## 8. Check
+## 10. Check
 
 ```sh
 gh api repos/$R/rules/branches/<default branch> --jq '[.[].type]'
+gh api repos/$R/rulesets --jq '.[] | {name, target, enforcement}'
+gh api repos/$R/immutable-releases
 ```
 
-All the rule types should be listed. This endpoint shows only rules that are in force, so a disabled ruleset shows nothing.
+All the branch rule types should be listed, and both tag rulesets should be `active`. This endpoint shows only rules that are in force, so a disabled ruleset shows nothing.
 
-Then open a pull request. It should show the `maintainers` team as a requested reviewer, wait for the required checks, and offer merge commits and squash merging, not rebase. If it stays blocked after every check has passed, look at the merge box for a rule that is still waiting, such as Code Quality results, and fix that setting or remove the rule.
+Then open a pull request. It should show the `maintainers` team as a requested reviewer, wait for the required checks, and offer merge commits and squash merging, not rebase. If it stays blocked after every check has passed, look at the merge box for a rule that is still waiting, such as Code Quality results, and fix that setting or remove the rule. Once it merges, its head branch should be gone from GitHub: `git ls-remote --heads origin <branch>` prints nothing. If the branch is still there, `delete_branch_on_merge` didn't apply, so set it again from step 2.
+
+The first published release should show a deployment waiting for a maintainer's approval in the Actions run, and the release page should say it's immutable.

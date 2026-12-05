@@ -54,6 +54,27 @@ test('ruleset asset protects the default branch with pull requests and required 
   for (const c of checks) assert.equal(c.integration_id, 15368, `${c.context} must come from GitHub Actions`);
 });
 
+test('tag rulesets protect release tags, with creation in its own ruleset', () => {
+  const tags = JSON.parse(readFileSync(join(assets, 'tag-ruleset.json'), 'utf8'));
+  const creation = JSON.parse(readFileSync(join(assets, 'tag-creation-ruleset.json'), 'utf8'));
+  for (const r of [tags, creation]) {
+    assert.equal(r.target, 'tag');
+    assert.equal(r.enforcement, 'active');
+    assert.deepEqual(r.conditions.ref_name.include, ['refs/tags/v[0-9]*', 'refs/tags/[0-9]*']);
+    // Bypass actors skip every rule in a ruleset, so the shipped files have none. The skill adds the team to creation only.
+    assert.deepEqual(r.bypass_actors, []);
+  }
+  assert.deepEqual(tags.rules.map((x: { type: string }) => x.type).sort(), ['deletion', 'non_fast_forward', 'update']);
+  assert.deepEqual(creation.rules.map((x: { type: string }) => x.type), ['creation']);
+});
+
+test('publishing environments and tag rulesets use the same tag patterns', () => {
+  const md = readFileSync(join(root, 'plugins/plainbytes-repo/skills/ci-workflows/SKILL.md'), 'utf8');
+  const envPatterns = [...md.matchAll(/deployment-branch-policies -f name='([^']+)' -f type=tag/g)].map((m) => `refs/tags/${m[1]}`);
+  const r = JSON.parse(readFileSync(join(assets, 'tag-ruleset.json'), 'utf8'));
+  assert.deepEqual(envPatterns, r.conditions.ref_name.include);
+});
+
 test('ruleset required checks name jobs the templates define', () => {
   const r = JSON.parse(readFileSync(join(assets, 'ruleset.json'), 'utf8'));
   const contexts = r.rules.find((x: { type: string }) => x.type === 'required_status_checks').parameters.required_status_checks.map((c: { context: string }) => c.context);
