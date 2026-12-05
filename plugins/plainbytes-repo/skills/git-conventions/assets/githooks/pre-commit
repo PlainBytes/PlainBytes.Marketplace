@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs the repo's checks before every commit. Replace CHECK_COMMAND with the
+# repo's own command, for example:
+#   npm test && npm run lint
+#   dotnet format --verify-no-changes && dotnet test
+#   cargo fmt --check && cargo clippy -- -D warnings && cargo test
+set -e
+cd "$(git rev-parse --show-toplevel)"
+CHECK_COMMAND

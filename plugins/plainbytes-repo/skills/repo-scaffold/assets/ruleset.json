@@ -29,7 +29,8 @@
           { "context": "node", "integration_id": 15368 },
           { "context": "rust", "integration_id": 15368 },
           { "context": "secrets", "integration_id": 15368 },
-          { "context": "dependency-review", "integration_id": 15368 }
+          { "context": "dependency-review", "integration_id": 15368 },
+          { "context": "conventions", "integration_id": 15368 }
         ]
       }
     },

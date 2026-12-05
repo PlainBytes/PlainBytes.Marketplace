@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- New `git-conventions` skill. It covers branch names (`feature/<issue>-<summary>`, `bug/<issue>-<summary>`), plain sentence case commit messages and pull request titles, short pull request bodies, release labels, keeping a branch up to date, squash merging, signed commits, and the checks to run before committing.
+- `git-conventions` ships `check-conventions.mjs` with `commit-msg` and `pre-commit` hooks, and `ci-workflows` adds a `conventions.yml` template that checks each pull request's title, branch and label.
+- `repo-scaffold` adds `.github/release.yml`, which sorts generated release notes into sections by label, creates the six release labels, and adds `conventions` to the ruleset's required checks. Repos that already apply the ruleset need the workflow and labels before taking the new ruleset.
+- The pull request template is now a short description, a list of what to pay attention to, and an issue line.
+- The Dependabot template drops the `deps` commit prefix, so its titles are plain sentence case, and labels its pull requests `dependencies`.
+
 ## 0.3.0
 
 - `repo-scaffold` protects release tags with two tag rulesets: `release-tags` (`assets/tag-ruleset.json`) stops anyone deleting or moving a release tag, and `release-tag-creation` (`assets/tag-creation-ruleset.json`) lets only the `maintainers` team create one.

@@ -22,7 +22,22 @@ When you use "Generate release notes", the site tidies them:
 - It removes the `## New Contributors` section and the `**Full Changelog**: ...` line. The site adds its own compare link.
 - When nothing is left, it shows "No notes for this release."
 
-So pull request titles become the changelog. Make them good: sentence case, verb first, and what changed for the user ("Add IndexOf for spans", "Fix crash when the config file is empty"). Avoid branch names and internal jargon ("Feature/mobile UI").
+So pull request titles become the changelog. Make them good: sentence case, verb first, and what changed for the user ("Add IndexOf for spans", "Fix crash when the config file is empty"). Avoid branch names and internal jargon ("Feature/mobile UI"). The `git-conventions` skill in the plainbytes-repo plugin has the full rules.
+
+### Sections from labels
+
+When the repo has a `.github/release.yml`, which the `repo-scaffold` skill adds, the generated notes come in sections by pull request label:
+
+| Label | Section |
+|-------|---------|
+| `breaking` | Breaking |
+| `feature` | Added |
+| `fix` | Fixed |
+| `docs` | Docs |
+| `dependencies` | Dependencies |
+| `skip-changelog` | Left out |
+
+The site keeps those `###` headings. Before generating notes, check that every merged pull request since the last release has one of these labels. Otherwise it lands in an "Other Changes" section. Fix the label on the pull request, then generate the notes again.
 
 ## Hand-written notes
 
