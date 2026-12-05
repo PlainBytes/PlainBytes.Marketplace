@@ -87,6 +87,27 @@
         "ci"
       ],
       "category": "development"
+    },
+    {
+      "name": "plainbytes-dev",
+      "source": "./plugins/plainbytes-dev",
+      "description": "A step-by-step development workflow, from plan to pull request, that uses the harness's own planning, agents and review.",
+      "version": "0.1.0",
+      "author": {
+        "name": "PlainBytes",
+        "url": "https://github.com/PlainBytes"
+      },
+      "homepage": "https://github.com/PlainBytes/PlainBytes.Marketplace/tree/main/plugins/plainbytes-dev",
+      "repository": "https://github.com/PlainBytes/PlainBytes.Marketplace",
+      "license": "Apache-2.0",
+      "keywords": [
+        "plainbytes",
+        "workflow",
+        "planning",
+        "code-review",
+        "pull-requests"
+      ],
+      "category": "development"
     }
   ]
 }
