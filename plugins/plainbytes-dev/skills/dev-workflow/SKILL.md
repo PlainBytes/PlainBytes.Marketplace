@@ -1,6 +1,6 @@
 ---
 name: dev-workflow
-description: Build a feature or larger change in planned steps, one commit per step, the PlainBytes way. Asks the workflow settings up front, keeps a progress file, and loops do, review and confirm for each step, using the harness's own planning, subagents and code review. Use when starting a change that should be planned and built step by step, or when resuming one from its progress file.
+description: Plan and build any change that takes more than one commit, such as a feature, redesign, migration or refactor, as reviewed steps with one commit each and a progress file that survives new sessions. Use it before planning such a change, when asked to evaluate something and create a plan or to implement a plan, right after a plan is approved and before writing code, and when continuing or resuming the work. Load it first and plan inside it with plan mode or any planning skill. After approval, continue here instead of going straight to code. Skip it for a change that fits in one commit.
 ---
 
 # PlainBytes development workflow
@@ -9,7 +9,7 @@ This skill sets the workflow. The harness does the work. Plan with its plan mode
 
 ## 1. Plan
 
-1. **Plan with what the harness offers:** its plan mode, or a planning or brainstorming skill if one is installed. With neither, ask about the requirements until you could hand the plan to someone else, then draft it.
+1. **Plan with what the harness offers:** its plan mode, or a planning or brainstorming skill if one is installed. With neither, ask about the requirements until you could hand the plan to someone else, then draft it. When the plan is approved, or a planning skill offers to execute it or hands it to an execution skill, don't start coding: continue with item 2 of this section, so the plan gets its settings, progress file and review loop.
 2. **Break the plan into steps.** A step is one logical change and one commit. It leaves the repo passing its checks, and it has acceptance criteria and a verify command that proves them. Order the steps so each builds on the last.
 3. **Ask the settings** in one round of questions, with the defaults filled in:
 
@@ -31,7 +31,7 @@ This skill sets the workflow. The harness does the work. Plan with its plan mode
 6. **Write the progress file** in the format in [references/progress-file.md](references/progress-file.md), and tell the person its path.
 7. **Create the branch** named as `git-conventions` says, with the issue number when there is one. For a worktree, use the harness's worktree support, or `git worktree add ../<repo>-<branch-tail> -b <branch>`, and work in that folder from here on.
 
-A change that fits in one step skips the progress file and the worktree: propose the issue, create the branch, then do, review and confirm it once.
+A change that fits in one step, or a plan that turns out to be one, skips the progress file and the worktree: propose the issue, create the branch, then do, review and confirm it once.
 
 ## 2. For each step: do, review, confirm
 
