@@ -1,6 +1,6 @@
 {
   "name": "plainbytes-dev",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A step-by-step development workflow, from plan to pull request, that uses the harness's own planning, agents and review.",
   "type": "module",
   "main": "index.js",
