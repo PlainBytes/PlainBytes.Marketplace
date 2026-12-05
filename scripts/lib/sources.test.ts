@@ -54,5 +54,5 @@ test('real marketplace loads', async () => {
   const { marketplace, plugins } = await loadMarketplace(repoRoot);
   assert.equal(marketplace.name, 'plainbytes');
   assert.deepEqual(plugins.map((p) => p.name),
-    ['plainbytes-style', 'plainbytes-site', 'plainbytes-docs', 'plainbytes-repo']);
+    ['plainbytes-style', 'plainbytes-site', 'plainbytes-docs', 'plainbytes-repo', 'plainbytes-dev']);
 });

@@ -4,6 +4,7 @@ import { cp, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pendingReleases, changelogSection } from './pending-releases.ts';
+import { loadMarketplace } from './lib/sources.ts';
 
 const fixture = new URL('./fixtures/market/', import.meta.url).pathname;
 async function fresh(): Promise<string> {
@@ -39,7 +40,8 @@ test('missing changelog entry fails with the plugin and version', async () => {
 test('real plugins all have a changelog entry for their version', async () => {
   const root = new URL('../', import.meta.url).pathname;
   const pending = await pendingReleases(root, new Set());
-  assert.equal(pending.length, 4);
+  const { plugins } = await loadMarketplace(root);
+  assert.equal(pending.length, plugins.length);
 });
 
 import { execFileSync } from 'node:child_process';

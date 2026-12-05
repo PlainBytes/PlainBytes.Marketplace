@@ -1,0 +1,6 @@
+name: plainbytes-dev
+version: 0.1.0
+displayName: PlainBytes dev
+description: "A step-by-step development workflow, from plan to pull request, that uses the harness's own planning, agents and review."
+keywords: [plainbytes, workflow, planning, code-review, pull-requests]
+category: development

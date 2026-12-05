@@ -1,6 +1,6 @@
 # PlainBytes marketplace
 
-Agent skills that apply PlainBytes standards to a project: the style guide, the PlainBytes site, docs and release notes, and repo and CI setup. One set of skills installs in Claude Code, GitHub Copilot CLI and OpenCode.
+Agent skills that apply PlainBytes standards to a project: the style guide, the PlainBytes site, docs and release notes, repo and CI setup, and the development workflow. One set of skills installs in Claude Code, GitHub Copilot CLI and OpenCode.
 
 This repo is also the **source of truth for the PlainBytes style guide** ([rules](plugins/plainbytes-style/style/rules.md), [tokens](plugins/plainbytes-style/style/tokens.json), [components](plugins/plainbytes-style/style/components/)). The site and the style guide artifact consume it.
 
@@ -11,7 +11,8 @@ This repo is also the **source of truth for the PlainBytes style guide** ([rules
 | `plainbytes-style` | UI projects: web, Blazor, Avalonia, logos and copy | `apply-style`, `style-review` |
 | `plainbytes-site` | Projects shown on plainbytes.github.io | `site-onboard` |
 | `plainbytes-docs` | Any project with a README, docs or releases | `readme`, `docs-pages`, `release-notes` |
-| `plainbytes-repo` | New repos and CI setup (.NET, Node, Rust) | `repo-scaffold`, `ci-workflows` |
+| `plainbytes-repo` | New repos and CI setup (.NET, Node, Rust) | `repo-scaffold`, `ci-workflows`, `git-conventions` |
+| `plainbytes-dev` | Building changes step by step, from plan to pull request | `dev-workflow`, `dev-pr` |
 
 Install only what a project needs. For example, a library that isn't on the site needs `plainbytes-docs` and `plainbytes-repo`.
 

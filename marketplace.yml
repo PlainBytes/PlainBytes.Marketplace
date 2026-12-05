@@ -10,3 +10,4 @@ plugins:
   - plainbytes-site
   - plainbytes-docs
   - plainbytes-repo
+  - plainbytes-dev
