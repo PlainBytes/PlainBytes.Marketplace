@@ -1,6 +1,6 @@
 ---
 name: site-onboard
-description: Add a project to the PlainBytes site (plainbytes.github.io), or update how it appears there. Writes the project's plainbytes.yml manifest and the notify-site release workflow, then lists the steps a site maintainer must do. Use when asked to put a repo on the PlainBytes site, add or fix plainbytes.yml, change a project's summary, install line, mark or docs list on the site, or make releases refresh the site.
+description: Add a project to the PlainBytes site (plainbytes.github.io), or update how it appears there. Writes the project's plainbytes.yml manifest and the notify-site release workflow, then lists the steps a site maintainer must do. Use when asked to put a repo on the PlainBytes site, add or fix plainbytes.yml, change a project's summary, install line, mark, docs list or site link on the site, or make releases refresh the site.
 ---
 
 # Put a project on the PlainBytes site
@@ -21,13 +21,14 @@ Assets are relative to this file's folder:
    - `language`: from the source files, written like `C#` or `TypeScript · Rust`.
    - `install` and `package`: from the packaging metadata, such as `PackageId` in the `.csproj` (NuGet: `dotnet add package <id>`; without a `PackageId` the id is the packable project's file name, e.g. `PlainBytes.Mediation.Mediator.csproj`) or `name` in `package.json` (npm: `npm install <name>`). Leave both out if the project doesn't publish a package. The site then links to the release downloads.
    - `mark`: a repo path to a square project mark, only if one exists. Never draw one. Without it the site uses the PlainBytes mark.
+   - `site`: the project's own website, such as a component catalogue or a playground, only if one is published. Give a short `label` for the link (`{ url, label }`); a bare URL is labelled "Website". It must be `https://`.
    - `docs`: only pages that exist under `docs/`, in reading order. The first is the docs home. Leave `docs` out when there are none. Only listed pages are published, so internal notes stay private.
    Ask the person only for what the repo can't answer, usually the summary wording.
 2. **Write `plainbytes.yml`** at the repo root. Start from `assets/plainbytes.yml`, keep its first comment line (the `$schema` pointer), and delete the optional keys you don't use. Each `docs` entry is a path string, or `{ path, title }` when the page's first `# ` heading isn't the title you want.
 3. **Validate it** against `assets/plainbytes.schema.json`. Use a YAML-aware editor or any JSON-schema validator. Check that every `docs` path and the `mark` path exist in the repo.
 4. **Add the release hook.** Copy `assets/notify-site.yml` to `.github/workflows/notify-site.yml` unchanged. It sends a `project-released` dispatch to the site when a release is published.
 5. **Hand over the maintainer steps.** These need access you may not have. Print them for the person:
-   - Add the repo to `projects.yml` in `PlainBytes/PlainBytes.github.io`. Remove its `fallback:` block there once this manifest is in a release.
+   - Add the repo to `projects.yml` in `PlainBytes/PlainBytes.github.io`. Remove its `fallback:` block there once this manifest is in a release. If the project has a `site` and it should show before the next release, set the same `site:` on its `projects.yml` entry; remove it once the release is out (the site build says when).
    - Give the repo access to the `SITE_DISPATCH_TOKEN` organisation secret (a fine-grained token that can write to `PlainBytes.github.io` contents).
    - Publish a release. The site rebuilds from it. The nightly rebuild at 03:17 UTC also picks it up if the dispatch is missed.
 

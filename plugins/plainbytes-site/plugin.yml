@@ -1,5 +1,5 @@
 name: plainbytes-site
-version: 0.1.0
+version: 0.2.0
 displayName: PlainBytes site
 description: "Join a project to the PlainBytes site: manifest and release notification."
 keywords: [plainbytes, site, github-pages]

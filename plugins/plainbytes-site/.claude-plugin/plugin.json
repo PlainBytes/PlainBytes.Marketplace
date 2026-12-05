@@ -1,6 +1,6 @@
 {
   "name": "plainbytes-site",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Join a project to the PlainBytes site: manifest and release notification.",
   "author": {
     "name": "PlainBytes",
