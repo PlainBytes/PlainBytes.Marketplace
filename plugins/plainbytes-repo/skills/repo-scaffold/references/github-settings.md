@@ -23,7 +23,7 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 The ruleset in `assets/ruleset.json`:
 
 - **deletion, non_fast_forward:** nobody deletes or force-pushes the default branch.
-- **pull_request:** every change goes through a pull request, merged with a merge commit or squashed. `CODEOWNERS` requests a review from the `maintainers` team. Approval isn't required, because GitHub doesn't let a sole maintainer approve their own pull request. Once the team has a second member, set `required_approving_review_count` to 1 and `require_code_owner_review` to true.
+- **pull_request:** every change goes through a pull request, merged with a merge commit or squashed. `CODEOWNERS` requests a review from the `maintainers` team. Approval isn't required, because GitHub doesn't let a sole maintainer approve their own pull request. Once the team has a second member, set `required_approving_review_count` to 1 and `require_code_owner_review` to true. `require_extra_approval_for_unattributed_changes` is false for the same reason. GitHub turns it on when the ruleset leaves it out, and then a pull request can stay blocked waiting for an approval its sole maintainer can't give.
 - **required_status_checks:** the CI and security jobs must pass. `integration_id` 15368 is GitHub Actions, so only a workflow run can satisfy a check.
 - **required_signatures:** every commit on the default branch is signed. Merge commits and squash merges made on GitHub are signed by GitHub, so this only affects commits pushed some other way.
 - **code_scanning:** blocks merging when CodeQL finds an error, or a security alert of high severity or above.

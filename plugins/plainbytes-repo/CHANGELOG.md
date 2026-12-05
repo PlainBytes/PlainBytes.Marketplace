@@ -6,6 +6,7 @@
 - `repo-scaffold` turns on immutable releases, so a published release's tag and files can't change.
 - The publishing environments (`nuget`, `npm`, `crates-io`) wait for the `maintainers` team to approve each deployment. `ci-workflows` sets this up with the environment, and `repo-scaffold` checks it.
 - `repo-scaffold` checks that the head branch is deleted after the test pull request merges.
+- The branch ruleset sets `require_extra_approval_for_unattributed_changes` to false. GitHub turns it on when it's left out, which can block a sole maintainer's pull requests.
 
 ## 0.2.0
 
