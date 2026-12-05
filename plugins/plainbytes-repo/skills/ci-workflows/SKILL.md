@@ -36,12 +36,12 @@ The release flow is always the same: merge to main, then publish a GitHub releas
    - NuGet: on nuget.org, add a trusted publishing policy for this repo and `publish.yml`, set the repository variable `NUGET_USER` to the account name, and create a `nuget` environment.
    - npm: on npmjs.com, add this repo and `release.yml` as a trusted publisher, and create an `npm` environment. Trusted publishing needs npm 11.5.1 or later, so the template upgrades npm before publishing. Keep that step.
    - crates.io: add a `CARGO_REGISTRY_TOKEN` secret to a `crates-io` environment.
-   - Limit each of these environments to release tags, and make each deployment wait for the `maintainers` team to approve it, so only a published release that a maintainer has checked can publish. You can do this one yourself with admin rights. `prevent_self_review` stays false, so a sole maintainer can approve their own release:
+   - Limit each of these environments to release tags, and make each deployment wait for the `maintainers` team to approve it, so only a published release that a maintainer has checked can publish. You can do this one yourself with admin rights. `prevent_self_review` stays false, so a sole maintainer can approve their own release, and `can_admins_bypass` is false, so an admin can't skip the approval. The org needs a `maintainers` team with access to the repo. If it has none yet, which is the case when `repo-scaffold` runs this skill before its settings step, create the environments and their tag policies now and leave the reviewers to the `repo-scaffold` GitHub settings, step 8:
 
      ```sh
-     TEAM_ID=$(gh api orgs/<owner>/teams/maintainers --jq .id)
+     TEAM_ID=$(gh api orgs/<owner>/teams/maintainers --jq .id) && test -n "$TEAM_ID" || echo "No maintainers team yet. Leave out reviewers."
      gh api -X PUT repos/<owner>/<repo>/environments/<env> --input - <<EOF
-     {"wait_timer": 0, "prevent_self_review": false,
+     {"wait_timer": 0, "prevent_self_review": false, "can_admins_bypass": false,
       "reviewers": [{"type": "Team", "id": $TEAM_ID}],
       "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
      EOF
@@ -49,7 +49,7 @@ The release flow is always the same: merge to main, then publish a GitHub releas
      gh api -X POST repos/<owner>/<repo>/environments/<env>/deployment-branch-policies -f name='[0-9]*' -f type=tag
      ```
 
-     If the repo tags releases another way, such as `<package>@<version>`, use that pattern instead, and the same one in the `repo-scaffold` tag rulesets. The tag rulesets decide who can create a matching tag, so the two have to agree.
+     If the repo tags releases another way, such as `<package>@<version>`, use that pattern instead, and the same one in the `repo-scaffold` tag rulesets. The tag rulesets decide who can create a matching tag, so the two have to agree. An environment that already exists may have other policies, such as `main` or `*`, and any one of them is enough to deploy. List them with `gh api repos/<owner>/<repo>/environments/<env>/deployment-branch-policies` and remove the others once the person agrees.
 
 ## Rules every workflow follows
 

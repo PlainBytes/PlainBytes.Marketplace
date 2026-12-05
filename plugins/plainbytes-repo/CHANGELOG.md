@@ -4,7 +4,7 @@
 
 - `repo-scaffold` protects release tags with two tag rulesets: `release-tags` (`assets/tag-ruleset.json`) stops anyone deleting or moving a release tag, and `release-tag-creation` (`assets/tag-creation-ruleset.json`) lets only the `maintainers` team create one.
 - `repo-scaffold` turns on immutable releases, so a published release's tag and files can't change.
-- The publishing environments (`nuget`, `npm`, `crates-io`) wait for the `maintainers` team to approve each deployment. `ci-workflows` sets this up with the environment, and `repo-scaffold` checks it.
+- The publishing environments (`nuget`, `npm`, `crates-io`) wait for the `maintainers` team to approve each deployment, admins can't skip the approval, and the skills remove deployment policies other than the release tags, with the person's agreement. `ci-workflows` sets this up with the environment, and `repo-scaffold` checks it.
 - `repo-scaffold` checks that the head branch is deleted after the test pull request merges.
 - The branch ruleset sets `require_extra_approval_for_unattributed_changes` to false. GitHub turns it on when it's left out, which can block a sole maintainer's pull requests.
 

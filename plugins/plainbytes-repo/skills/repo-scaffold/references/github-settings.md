@@ -18,7 +18,7 @@ These live on GitHub, not in the repo, so they need the `gh` CLI signed in as a 
 | Branch ruleset `protected` on the default branch | `assets/ruleset.json`, described below |
 | Tag rulesets on release tags | `assets/tag-ruleset.json` and `assets/tag-creation-ruleset.json`, described below |
 | Immutable releases | On. Once a release is published, its tag and files can't change |
-| Publishing environments | `nuget`, `npm` and `crates-io` deploy only from release tags, and only after the `maintainers` team approves the run. The `ci-workflows` skill creates them, and step 8 adds the approval |
+| Publishing environments | `nuget`, `npm` and `crates-io` deploy only from release tags, and only after the `maintainers` team approves the run. Admins can't skip the approval. The `ci-workflows` skill creates them, and step 8 adds the approval |
 
 The ruleset in `assets/ruleset.json`:
 
@@ -161,19 +161,25 @@ Apply it only after the CI and security workflows have run on the default branch
 
 ## 8. Publishing environments
 
-Every environment the publish workflows use (`nuget`, `npm`, `crates-io`) deploys only from release tags and waits for the `maintainers` team to approve. `prevent_self_review` stays false, so a sole maintainer can approve their own release. A `PUT` replaces the environment's whole protection, so it sets both:
+Every environment the publish workflows use (`nuget`, `npm`, `crates-io`) deploys only from release tags and waits for the `maintainers` team to approve. `prevent_self_review` stays false, so a sole maintainer can approve their own release. `can_admins_bypass` is false, so an admin can't skip the approval either. A `PUT` replaces the environment's whole protection, so it sets all of them. Run it after step 4, because it needs the team's id:
 
 ```sh
-TEAM_ID=$(gh api orgs/<owner>/teams/maintainers --jq .id)
+TEAM_ID=$(gh api orgs/<owner>/teams/maintainers --jq .id) && test -n "$TEAM_ID" || echo "No maintainers team. Do step 4 first."
 gh api -X PUT repos/$R/environments/<env> --input - <<EOF
-{"wait_timer": 0, "prevent_self_review": false,
+{"wait_timer": 0, "prevent_self_review": false, "can_admins_bypass": false,
  "reviewers": [{"type": "Team", "id": $TEAM_ID}],
  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
 EOF
-gh api repos/$R/environments/<env>/deployment-branch-policies --jq '.branch_policies[] | {name, type}'
+gh api repos/$R/environments/<env>/deployment-branch-policies --jq '.branch_policies[] | {id, name, type}'
 ```
 
-If the tag policies are missing, add them with the commands in the `ci-workflows` skill. Required reviewers need a public repo, or a paid plan for a private one. If GitHub rejects them, apply the rest and report it.
+The `PUT` doesn't touch the existing policies, and any one of them is enough to deploy. So the environment should end up with only the release tag policies, the same patterns as the tag rulesets. Add any that are missing with the commands in the `ci-workflows` skill. List any other policy, such as a branch policy for `main` or a tag policy like `*`, and remove it once the person agrees, because it lets refs the tag rulesets don't protect deploy:
+
+```sh
+gh api -X DELETE repos/$R/environments/<env>/deployment-branch-policies/<id>
+```
+
+Required reviewers need a public repo, or a paid plan for a private one. If GitHub rejects them, apply the rest and report it.
 
 ## 9. Org settings
 
