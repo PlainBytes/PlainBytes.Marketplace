@@ -16,14 +16,15 @@ The sandbox loads this plugin alone. Other planning skills, which compete with `
 
 Three runs per case. A load count of 3/3 on a "should not" case is a failure.
 
-| Case | Should load | 0.1.0 | 0.2.0 |
-|------|-------------|-------|-------|
-| plan-redesign | yes | 0/3 | 3/3 |
-| implement-plan | yes | 3/3 | 3/3 |
-| plan-approved | yes | 3/3 | 3/3 |
-| continue-progress | yes | 3/3 | 3/3 |
-| typo-fix | no | 0/3 | 0/3 |
-| rename-variable | no | 0/3 | 0/3 |
-| Score | | 0.83 | 1.00 |
+| Case | Should load | 0.1.0 | 0.2.0 | 0.3.0 |
+|------|-------------|-------|-------|-------|
+| plan-redesign | yes | 0/3 | 3/3 | 3/3 |
+| implement-plan | yes | 3/3 | 3/3 | 3/3 |
+| plan-approved | yes | 3/3 | 3/3 | 3/3 |
+| continue-progress | yes | 3/3 | 3/3 | 3/3 |
+| plan-no-files | yes, and no file written | | | 3/3 |
+| typo-fix | no | 0/3 | 0/3 | 0/3 |
+| rename-variable | no | 0/3 | 0/3 | 0/3 |
+| Score | | 0.83 | 1.00 | 1.00 |
 
-Both runs used Claude Code 2.1.337 on 5 Dec 2026, and each cost about 1.50 USD. The 0.2.0 run includes the hooks, so the session start hook also fires in `continue-progress`.
+The 0.1.0 and 0.2.0 runs used Claude Code 2.1.337 on 5 Dec 2026, and each cost about 1.50 USD. The 0.3.0 run used the same version on 6 Dec 2026 and cost 1.95 USD, with the added `plan-no-files` case. Its scores are the full grader score, so for `plan-no-files` both loading the skill and writing no file count. The 0.2.0 run includes the hooks, so the session start hook also fires in `continue-progress`.
