@@ -71,5 +71,5 @@ Callers can search a span without copying it into an array first.
 
 - Write the file when the plan is approved, and update it after every status change, before doing anything else.
 - `Issue` holds the issue number when there is one, or `none`. The `dev-pr` skill turns it into `Fixes #n`.
-- `Decisions` records the choices made while planning and any made later. The pull request body draws on it.
+- `Decisions` records the choices made while planning and any made later, the assumptions the plan rests on, and what was left out of scope. The pull request body draws on it.
 - When a step is `blocked`, `Escalation` holds what was tried, which findings keep coming back, and the options put to the person. Clear it when the step moves on.

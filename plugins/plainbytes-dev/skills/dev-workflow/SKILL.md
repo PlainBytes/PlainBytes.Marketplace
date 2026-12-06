@@ -1,17 +1,17 @@
 ---
 name: dev-workflow
-description: Plan and build any change that takes more than one commit, such as a feature, redesign, migration or refactor, as reviewed steps with one commit each and a progress file that survives new sessions. Use it before planning such a change, when asked to evaluate something and create a plan or to implement a plan, right after a plan is approved and before writing code, and when continuing or resuming the work. Load it first and plan inside it with plan mode or any planning skill. After approval, continue here instead of going straight to code. Skip it for a change that fits in one commit.
+description: Plan and build any change that takes more than one commit, such as a feature, redesign, migration or refactor. Asks only the questions the repo can't answer, then builds the change as reviewed steps, one commit each, with a progress file that survives new sessions. Use it before planning such a change, when asked to evaluate something and create a plan or to implement a plan, right after a plan is approved and before writing code, and when continuing or resuming the work. Plan inside it instead of another planning or brainstorming skill. After approval, continue here instead of going straight to code. Skip it for a change that fits in one commit.
 ---
 
 # PlainBytes development workflow
 
-This skill sets the workflow. The harness does the work. Plan with its plan mode or an installed planning skill, implement with it, and review with its code review tool or a subagent. This skill adds what no harness knows: the settings asked up front, the progress file, the review limit, and one commit per step under the `git-conventions` skill in the plainbytes-repo plugin.
+This skill plans the change and sets the workflow. The harness does the rest: implement with it, and review with its code review tool or a subagent. This skill adds what no harness knows: a short planning pass that writes nothing but the progress file, the settings asked up front, the review limit, and one commit per step under the `git-conventions` skill in the plainbytes-repo plugin.
 
 ## 1. Plan
 
-1. **Plan with what the harness offers:** its plan mode, or a planning or brainstorming skill if one is installed. With neither, ask about the requirements until you could hand the plan to someone else, then draft it. When the plan is approved, or a planning skill offers to execute it or hands it to an execution skill, don't start coding: continue with item 2 of this section, so the plan gets its settings, progress file and review loop.
+1. **Plan here,** as [references/planning.md](references/planning.md) describes: read the repo first, ask only what it can't answer, in rounds of up to four questions with a recommended answer each, and stop once someone else could build the plan. Use the harness's plan mode when it has one. Don't hand off to another planning or brainstorming skill, and don't write spec or plan documents. The plan goes into the progress file only. If another planning skill has already run, take what it found and continue here. When a plan is approved, don't start coding: finish this section first.
 2. **Break the plan into steps.** A step is one logical change and one commit. It leaves the repo passing its checks, and it has acceptance criteria and a verify command that proves them. Order the steps so each builds on the last.
-3. **Ask the settings** in one round of questions, with the defaults filled in:
+3. **Ask the settings** as the last round of planning questions, with the defaults filled in:
 
    | Setting | Options | Default |
    |---------|---------|---------|
@@ -21,7 +21,7 @@ This skill sets the workflow. The harness does the work. Plan with its plan mode
    | Fix nits | `yes`: send review nits back to the do step too. Costs more review rounds | `no` |
    | Monitor PR | `yes`: after the pull request opens, watch checks and comments with the `dev-pr` skill | `yes` |
 
-4. **Get approval** of the step list and settings before writing any code.
+4. **Get approval** of the goal, decisions, steps and settings, shown together once, before writing any code.
 5. **Propose an issue.** If the work started from an issue, record its number and skip this. Otherwise draft one and show it.
    - **Title:** in commit subject style.
    - **Body:** one to three sentences on what the change does and why, then the steps as a task list, then the main decisions.

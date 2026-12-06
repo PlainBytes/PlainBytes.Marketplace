@@ -91,8 +91,8 @@
     {
       "name": "plainbytes-dev",
       "source": "./plugins/plainbytes-dev",
-      "description": "A step-by-step development workflow, from plan to pull request, that uses the harness's own planning, agents and review.",
-      "version": "0.2.0",
+      "description": "A step-by-step development workflow, from plan to pull request, that plans with a few focused questions and uses the harness's own agents and review.",
+      "version": "0.3.0",
       "author": {
         "name": "PlainBytes",
         "url": "https://github.com/PlainBytes"
