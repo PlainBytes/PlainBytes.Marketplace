@@ -1,11 +1,13 @@
 ---
 name: dev-workflow
-description: Plan and build any change that takes more than one commit, such as a feature, redesign, migration or refactor. Asks only the questions the repo can't answer, then builds the change as reviewed steps, one commit each, with a progress file that survives new sessions. Use it before planning such a change, when asked to evaluate something and create a plan or to implement a plan, right after a plan is approved and before writing code, and when continuing or resuming the work. Plan inside it instead of another planning or brainstorming skill. After approval, continue here instead of going straight to code. Skip it for a change that fits in one commit.
+description: Plan and build any change that takes more than one commit, such as a feature, redesign, migration or refactor. Asks only the questions the repo can't answer, then builds the change as reviewed steps, one commit each, with a progress file that survives new sessions. Use it before planning such a change, when asked to evaluate something and create a plan or to implement a plan, right after a plan is approved and before writing code, and when continuing or resuming the work. Plan inside it instead of another planning or brainstorming skill. After approval, continue here instead of going straight to code. Skip it for a change that fits in one commit. For work that splits into several issues or needs parallel agents, use the symphony skill instead.
 ---
 
 # PlainBytes development workflow
 
 This skill plans the change and sets the workflow. The harness does the rest: implement with it, and review with its code review tool or a subagent. This skill adds what no harness knows: a short planning pass that writes nothing but the progress file, the settings asked up front, the review limit, and one commit per step under the `git-conventions` skill in the plainbytes-repo plugin.
+
+Work that splits into several issues, or needs parallel agents over a long run, belongs to the `symphony` skill instead: it runs each issue-sized work item with this skill's loop. Everything smaller, from two commits up to one plan of several steps, stays here.
 
 ## 1. Plan
 

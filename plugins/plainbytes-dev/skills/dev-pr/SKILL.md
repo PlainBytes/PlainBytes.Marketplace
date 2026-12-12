@@ -1,6 +1,6 @@
 ---
 name: dev-pr
-description: Propose a pull request for the current branch with a PlainBytes title, body and label, built from the dev-workflow progress file when there is one, then watch it to fix failing checks and answer review comments. Use when a branch is ready for a pull request, or when asked to watch an open pull request's CI or comments.
+description: Propose a pull request for the current branch with a PlainBytes title, body and label, built from the dev-workflow progress file or the symphony state file when there is one, then watch it to fix failing checks and answer review comments. Use when a branch is ready for a pull request, or when asked to watch an open pull request's CI or comments.
 ---
 
 # PlainBytes pull requests
@@ -12,6 +12,7 @@ The title, body and label follow section 3 of the `git-conventions` skill in the
 - The working tree is clean and the branch is not `main`.
 - The repo's checks pass, as section 5 of `git-conventions` describes.
 - If there is a progress file (see the `dev-workflow` skill), every step is `done`. List any that aren't to the person, and ask before going on.
+- If a state file under `.git/plainbytes-dev/symphony/` (see the `symphony` skill) names this branch as its `Integration branch`, every work item must be `done`. List any that aren't to the person, and ask before going on.
 
 ## 2. Draft the pull request
 
@@ -39,9 +40,25 @@ gh pr create --title "<title>" --body-file <file> --label <label>
 
 Record the pull request number in the progress file.
 
+### From a symphony state file
+
+For an integration branch, build the pull request from the state file instead, and record its number there as `Pull request`. Title and label as above.
+- **Summary:** from the `Goal`.
+- **Bullets:** the main `Decisions`, the work items with their issues, one line each, and the nits left unfixed in their steps.
+- **Issue lines:** one `Fixes #n` line for each work item's `Issue`, and one for the `Parent issue`. Skip any that is `none`.
+- **Merge:** recommend a merge commit, not a squash, so each work item's commits stay on main, and say so in the body.
+
+With `PR per item`, a work item gets its own pull request to main instead. Title and label as above.
+- **Check** that every step of the work item is `done`. List any that aren't to the person, and ask before going on.
+- **Summary:** from the work item's `Delivers`.
+- **Bullets:** as above, from its steps' `Nits`.
+- **Issue line:** `Fixes #n` from its `Issue`, unless that is `none`.
+- **Push and open** from the work item's worktree: `git push -u origin <branch>`, then `gh pr create --head <branch>` with the same options.
+- **Record** its number on the work item in the state file as `Pull request: #n`.
+
 ## 3. Watch the pull request
 
-Watch it if the progress file's "Monitor PR" setting is `yes`, or when the person asks. If the harness has its own pull request watcher, offer that first. In Claude Code, that means asking the person to type `/steward`. Otherwise watch it yourself.
+Watch it if the progress file's or the state file's "Monitor PR" setting is `yes`, or when the person asks. If the harness has its own pull request watcher, offer that first. In Claude Code, that means asking the person to type `/steward`. Otherwise watch it yourself.
 
 **Checks.** Wait with a command that blocks, so no turns are spent polling:
 
