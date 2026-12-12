@@ -1,6 +1,6 @@
 {
   "name": "plainbytes-site",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Join a project to the PlainBytes site: manifest and release notification.",
   "type": "module",
   "main": "index.js",
