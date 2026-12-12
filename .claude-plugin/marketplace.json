@@ -33,7 +33,7 @@
       "name": "plainbytes-site",
       "source": "./plugins/plainbytes-site",
       "description": "Join a project to the PlainBytes site: manifest and release notification.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "author": {
         "name": "PlainBytes",
         "url": "https://github.com/PlainBytes"

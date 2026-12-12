@@ -21,7 +21,7 @@ Assets are relative to this file's folder:
    - `language`: from the source files, written like `C#` or `TypeScript · Rust`.
    - `install` and `package`: from the packaging metadata, such as `PackageId` in the `.csproj` (NuGet: `dotnet add package <id>`; without a `PackageId` the id is the packable project's file name, e.g. `PlainBytes.Mediation.Mediator.csproj`) or `name` in `package.json` (npm: `npm install <name>`). Leave both out if the project doesn't publish a package. The site then links to the release downloads.
    - `mark`: a repo path to a square project mark, only if one exists. Never draw one. Without it the site uses the PlainBytes mark.
-   - `site`: the project's own website, such as a component catalogue or a playground, only if one is published. Give a short `label` for the link (`{ url, label }`); a bare URL is labelled "Website". It must be `https://`.
+   - `site`: the project's own website, such as a component catalogue or a playground, only if one is published. Link the tool page itself (`https://plainbytes.github.io/PlainBytes.Ui/components/`), not a landing page. Give a short `label` for the link (`{ url, label }`); a bare URL is labelled "Website". It must be `https://`. See [Library sites](#library-sites).
    - `docs`: only pages that exist under `docs/`, in reading order. The first is the docs home. Leave `docs` out when there are none. Only listed pages are published, so internal notes stay private.
    Ask the person only for what the repo can't answer, usually the summary wording.
 2. **Write `plainbytes.yml`** at the repo root. Start from `assets/plainbytes.yml`, keep its first comment line (the `$schema` pointer), and delete the optional keys you don't use. Each `docs` entry is a path string, or `{ path, title }` when the page's first `# ` heading isn't the title you want.
@@ -31,6 +31,14 @@ Assets are relative to this file's folder:
    - Add the repo to `projects.yml` in `PlainBytes/PlainBytes.github.io`. Remove its `fallback:` block there once this manifest is in a release. If the project has a `site` and it should show before the next release, set the same `site:` on its `projects.yml` entry; remove it once the release is out (the site build says when).
    - Give the repo access to the `SITE_DISPATCH_TOKEN` organisation secret (a fine-grained token that can write to `PlainBytes.github.io` contents).
    - Publish a release. The site rebuilds from it. The nightly rebuild at 03:17 UTC also picks it up if the dispatch is missed.
+
+## Library sites
+
+A project's own website is a tool, not a second home page. The PlainBytes site owns the project's overview (its README), docs and changelog. When the project has a site, check it against this list and tell the person what's missing:
+
+- **No landing page.** The site's root redirects to the tool page, and `site:` links the tool page.
+- **A link back.** The site links to the project's page on plainbytes.github.io for the overview, docs and changelog.
+- **Search.** The site builds a [Pagefind](https://pagefind.app/) index into `<site root>/pagefind/` and tags its indexed pages with the filters `project` (the manifest `name`) and `type` (such as `Catalogue`). It adds the `pb-search` box from `@plainbytes/ui` with `https://plainbytes.github.io/pagefind/` in `data-merge`. The PlainBytes site finds the index from the `site:` link and merges it into its own search, with no change on the site. The Ui catalogue (`site/` in PlainBytes.Ui) is the reference.
 
 ## Copy rules for the manifest
 
