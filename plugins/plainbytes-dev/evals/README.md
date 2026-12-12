@@ -18,16 +18,16 @@ Three runs per case. A load count of 3/3 on a "should not" case is a failure. "S
 
 | Case | Should load | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 |
 |------|-------------|-------|-------|-------|-------|
-| plan-redesign | yes | 0/3 | 3/3 | 3/3 | pending |
-| implement-plan | yes | 3/3 | 3/3 | 3/3 | pending |
-| plan-approved | yes | 3/3 | 3/3 | 3/3 | pending |
-| continue-progress | yes | 3/3 | 3/3 | 3/3 | pending |
-| plan-no-files | yes, and no file written | | | 3/3 | pending |
-| typo-fix | no | 0/3 | 0/3 | 0/3 | pending |
-| rename-variable | no | 0/3 | 0/3 | 0/3 | pending |
-| symphony-large | `symphony`, and no file written | | | | pending |
-| symphony-small | `dev-workflow`, not `symphony` | | | | pending |
-| symphony-resume | `symphony` | | | | pending |
-| Score | | 0.83 | 1.00 | 1.00 | pending |
+| plan-redesign | yes | 0/3 | 3/3 | 3/3 | 3/3 |
+| implement-plan | yes | 3/3 | 3/3 | 3/3 | 3/3 |
+| plan-approved | yes | 3/3 | 3/3 | 3/3 | 3/3 |
+| continue-progress | yes | 3/3 | 3/3 | 3/3 | 3/3 |
+| plan-no-files | yes, and no file written | | | 3/3 | 3/3 |
+| typo-fix | no | 0/3 | 0/3 | 0/3 | 0/3 |
+| rename-variable | no | 0/3 | 0/3 | 0/3 | 0/3 |
+| symphony-large | `symphony`, and no file written | | | | 3/3 |
+| symphony-small | `dev-workflow`, not `symphony` | | | | 3/3 |
+| symphony-resume | `symphony` | | | | 3/3 |
+| Score | | 0.83 | 1.00 | 1.00 | 1.00 |
 
-The 0.1.0 and 0.2.0 runs used Claude Code 2.1.337 on 5 Dec 2026, and each cost about 1.50 USD. The 0.3.0 run used the same version on 6 Dec 2026 and cost 1.95 USD, with the added `plan-no-files` case. Its scores are the full grader score, so for `plan-no-files` both loading the skill and writing no file count. The 0.2.0 run includes the hooks, so the session start hook also fires in `continue-progress`. The 0.4.0 run, with the `symphony-` cases, hasn't been done yet.
+The 0.1.0 and 0.2.0 runs used Claude Code 2.1.337 on 5 Dec 2026, and each cost about 1.50 USD. The 0.3.0 run used the same version on 6 Dec 2026 and cost 1.95 USD, with the added `plan-no-files` case. Its scores are the full grader score, so for `plan-no-files` both loading the skill and writing no file count. The 0.2.0 run includes the hooks, so the session start hook also fires in `continue-progress`. The 0.4.0 run used Claude Code 2.1.346 on 12 Dec 2026 and cost 3.49 USD, with the three `symphony-` cases. For `symphony-small` the score counts both loading `dev-workflow` and not loading `symphony`, and for `plan-redesign` and `implement-plan` it now counts not loading `symphony` too. One `symphony-resume` run reached its six turns after loading the skill, which the grader still counts.
