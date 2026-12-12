@@ -117,7 +117,7 @@ With the `Integration` setting at `PR per item`, there is no integration branch 
 - Work item branches start from main.
 - When a work item's steps are `done` and its review has passed, rebase its branch onto `origin/main`, apply its requests for shared files on its branch, regenerate generated files, and run the full checks. Then propose its pull request to main with `dev-pr`, with `Fixes #n` for its issue, and record its number on the work item as `Pull request: #n`.
 - The work item stays `in progress`, with every step `done`, until its pull request merges. It keeps its slot and its claim, so work items that need it wait.
-- When `dev-pr` reports the merge, and when resuming, check it with `gh pr view <n> --json state,mergeCommit`. Once its state is `MERGED`, set the work item to `done`, fill in `Merged` with the merge commit's short SHA, then remove the worktree and the branch.
+- On every pass of the coordinator loop, and when resuming, check each open work item pull request with `gh pr view <n> --json state,mergeCommit`. Once its state is `MERGED`, set the work item to `done`, fill in `Merged` with the merge commit's short SHA, then remove the worktree and the branch.
 - Checkpoints and the finish check the epic acceptance on main. There is no epic pull request.
 
 ## Resuming

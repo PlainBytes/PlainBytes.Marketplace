@@ -343,3 +343,8 @@ test('a step with a commit counts as committed before it is done, unless it is i
   assert.match(overview(s), /\nSteps       ████░░░░░░░░░░░░  1\/4 committed · 1 doing · 1 in review · 0 blocked · 1 todo\n/);
   assert.match(tree(s.items)[0], /in progress +■■□□$/);
 });
+
+test('parseState reads header fields outside code blocks, and the first value wins', () => {
+  const text = '# Epic\n\n```text\nIntegration branch: fake\n```\n\nIntegration branch: feature/1-real\nIntegration branch: feature/2-later\n\n## Work items\n';
+  assert.equal(parseState(text).header.get('Integration branch'), 'feature/1-real');
+});

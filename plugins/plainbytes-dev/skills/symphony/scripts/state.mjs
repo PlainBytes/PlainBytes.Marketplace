@@ -96,9 +96,16 @@ export function parseState(input) {
   const m = markers(text);
   const s = sections(m ? text.slice(0, m.startEnd) + '\n' + text.slice(m.endStart) : text);
   const header = new Map();
+  let headerFence = null;
   for (const line of s.header) {
-    const m = line.match(/^([A-Z][^:]*):[ \t]*(.*)$/);
-    if (m) header.set(m[1].trim(), m[2].trim());
+    const f = line.match(/^(`{3,}|~{3,})/);
+    if (f) {
+      if (!headerFence) headerFence = f[1];
+      else if (line.trim() === headerFence) headerFence = null;
+      continue;
+    }
+    const m = !headerFence && line.match(/^([A-Z][^:]*):[ \t]*(.*)$/);
+    if (m && !header.has(m[1].trim())) header.set(m[1].trim(), m[2].trim());
   }
   const items = [];
   let item = null;
