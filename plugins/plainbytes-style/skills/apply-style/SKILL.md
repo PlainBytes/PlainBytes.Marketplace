@@ -15,9 +15,10 @@ Paths below are relative to this file's folder. Resolve them from where this SKI
 |------|-----|
 | `../../style/tokens.css` | CSS custom properties, light and dark via `prefers-color-scheme` |
 | `../../style/components.css` | `pb-*` component classes; needs tokens.css first and a `pb` class on a root element |
-| `../../style/tokens.avalonia.axaml` | Avalonia colours (theme dictionaries), spacing, fonts and type sizes |
 | `../../style/components/<Name>/README.md` | What each component is for and what it takes: Button, VersionChip, InstallLine, ProjectCard, ReleaseEntry, SiteHeader |
 | `../../style/assets/logos/` | PlainBytes mark and favicon |
+
+Avalonia apps get the style from the NuGet package `PlainBytes.Ui.Avalonia` instead of copied files.
 
 Generated style files are never edited in a project. They're copied in with `scripts/vendor.mjs`, which records a hash of each copy in `.plainbytes-style.json` so drift shows up later.
 
@@ -30,12 +31,12 @@ Generated style files are never edited in a project. They're copied in with `scr
    - A `README.md` or `docs/` folder means copy. See [readme and docs](references/readme-docs.md). This applies to every project.
    - An app icon, favicon, header logo or social image means assets. See [assets](references/assets.md).
 2. **Find the existing styling.** Note any design system already in use (Tailwind config, Fluent UI or MUI theme, Bootstrap, a CSS variables file, XAML resource dictionaries). Map the PlainBytes tokens into that system instead of adding a second palette next to it.
-3. **Vendor the files.** Run this once per target, with a folder the project's build already serves or bundles:
+3. **Vendor the files.** An Avalonia project copies nothing: run `dotnet add package PlainBytes.Ui.Avalonia` in the app project instead. For every other target, run this once, with a folder the project's build already serves or bundles:
    ```sh
    node <this skill folder>/scripts/vendor.mjs --target web --dest <project>/src/styles
    ```
-   Targets are `web`, `blazor` (the same files as `web`), `avalonia` and `assets`. Give `assets` its own folder, such as `public/img/plainbytes/` or `wwwroot/img/plainbytes/`, so it doesn't collide with the project's existing `favicon.png`. Then point the favicon link at the vendored copy. If the script refuses because a file was changed by hand, read the file. Move project-specific rules into a separate stylesheet, then re-run with `--force`. Never pass `--force` without looking first.
-4. **Wire the files in.** Load order is tokens, then components, then the app's own styles. Load the fonts: Archivo 400 to 700 and JetBrains Mono 400 and 500. The target reference says exactly how for each stack.
+   Targets are `web`, `blazor` (the same files as `web`) and `assets`. Give `assets` its own folder, such as `public/img/plainbytes/` or `wwwroot/img/plainbytes/`, so it doesn't collide with the project's existing `favicon.png`. Then point the favicon link at the vendored copy. If the script refuses because a file was changed by hand, read the file. Move project-specific rules into a separate stylesheet, then re-run with `--force`. Never pass `--force` without looking first.
+4. **Wire the files in.** Load order is tokens, then components, then the app's own styles. Load the fonts: Archivo 400 to 700 and JetBrains Mono 400 and 500. The target reference says exactly how for each stack. In Avalonia, add `<pb:PlainBytesTheme />` after `<FluentTheme />` in the app's styles instead.
 5. **Map the components.** Replace ad-hoc buttons, version labels, code blocks, cards and headers with the `pb-*` markup from each component README. Replace hard-coded colours, radii and shadows with tokens. Delete what the guide forbids: gradients outside the logo, rounded corners, drop shadows, glow, and theme toggles (the theme follows the system).
 6. **Fix the copy.** Follow [readme and docs](references/readme-docs.md): sentence case, verb-first buttons, no emoji, no exclamation marks, dates as `26 Nov 2026`, versions exactly as tagged.
 7. **Verify.**
@@ -62,7 +63,7 @@ Restyle what the project already says. Never add placeholder install commands, v
 
 ## Updating to a newer style version
 
-Run `vendor.mjs --check --dest <dir>` first. An `outdated` file is safe to refresh by re-running the same `--target`. A `modified` file was edited in the project, so handle it as in step 3. After refreshing, repeat steps 5 to 7 for anything the newer rules changed. Changes are listed in the plugin's CHANGELOG.md.
+Run `vendor.mjs --check --dest <dir>` first. An `outdated` file is safe to refresh by re-running the same `--target`. A `modified` file was edited in the project, so handle it as in step 3. A `tokens.avalonia.axaml` from an earlier version is never `ok`: install the NuGet package, then delete the file, and delete `.plainbytes-style.json` too if it lists nothing else. After refreshing, repeat steps 5 to 7 for anything the newer rules changed. Changes are listed in the plugin's CHANGELOG.md.
 
 ## Hard rules
 

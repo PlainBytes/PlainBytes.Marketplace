@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copies the PlainBytes style files into a project and records what was copied, so drift can be checked.
 //
-//   node vendor.mjs --target <web|blazor|avalonia|assets> --dest <dir> [--force]
+//   node vendor.mjs --target <web|blazor|assets> --dest <dir> [--force]
 //   node vendor.mjs --check --dest <dir>
 //
 // Node built-ins only: this runs from any harness's plugin cache.
@@ -19,9 +19,12 @@ const LOCK = '.plainbytes-style.json';
 const TARGETS = {
   web: { 'tokens.css': 'tokens.css', 'components.css': 'components.css' },
   blazor: { 'tokens.css': 'tokens.css', 'components.css': 'components.css' },
-  avalonia: { 'tokens.avalonia.axaml': 'tokens.avalonia.axaml' },
   assets: { 'plain-bytes-logo.png': 'assets/logos/plain-bytes-logo.png', 'favicon.png': 'assets/logos/favicon.png' },
 };
+
+// Earlier versions copied this file. Avalonia apps now get the style from NuGet, so a copy is never up to date.
+const AVALONIA_FILE = 'tokens.avalonia.axaml';
+const AVALONIA_INSTALL = 'dotnet add package PlainBytes.Ui.Avalonia';
 
 function fail(message) {
   console.error(message);
@@ -44,12 +47,15 @@ const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('he
 const version = () => JSON.parse(readFileSync(join(pluginDir, '.claude-plugin/plugin.json'), 'utf8')).version;
 const readLock = (dest) => (existsSync(join(dest, LOCK)) ? JSON.parse(readFileSync(join(dest, LOCK), 'utf8')) : null);
 
-/** Status of each vendored file: ok | outdated | modified | missing. */
+const avaloniaRemoved = (dest, name) => name === AVALONIA_FILE && !existsSync(join(dest, name));
+
+/** Status of each vendored file: ok | outdated | modified | missing. A deleted Avalonia copy is left out. */
 function status(dest, lock, current) {
-  return Object.keys(lock.files).sort().map((name) => {
+  return Object.keys(lock.files).filter((name) => !avaloniaRemoved(dest, name)).sort().map((name) => {
     const path = join(dest, name);
     if (!existsSync(path)) return [name, 'missing'];
     if (sha(path) !== lock.files[name]) return [name, 'modified'];
+    if (name === AVALONIA_FILE) return [name, 'outdated'];
     const source = Object.values(TARGETS).map((files) => files[name]).find(Boolean);
     const sourceChanged = source && existsSync(join(styleDir, source)) && sha(join(styleDir, source)) !== lock.files[name];
     if (lock.version !== current || sourceChanged) return [name, 'outdated'];
@@ -64,6 +70,15 @@ function check(dest) {
   const rows = status(dest, lock, current);
   for (const [name, state] of rows) console.log(`${state} ${name}`);
   if (lock.version !== current) console.log(`Vendored from plainbytes-style ${lock.version}; the plugin is at ${current}.`);
+  const avalonia = rows.find(([name]) => name === AVALONIA_FILE);
+  if (avalonia) {
+    const others = Object.keys(lock.files).some((name) => name !== AVALONIA_FILE);
+    console.log(`Avalonia apps now use the NuGet package PlainBytes.Ui.Avalonia. Install it with: ${AVALONIA_INSTALL}`);
+    if (avalonia[1] === 'modified') console.log(`Move your own changes out of ${AVALONIA_FILE} first.`);
+    console.log(`Then delete ${AVALONIA_FILE}${others ? '' : ` and ${LOCK}`} from ${dest}.`);
+  } else if (!rows.length) {
+    console.log(`No vendored files are left in ${dest}. Delete ${LOCK}.`);
+  }
   if (rows.some(([, state]) => state !== 'ok')) process.exit(1);
 }
 
@@ -91,11 +106,18 @@ function vendor(target, dest, force) {
   }
   lock.version = current;
   lock.targets = [...new Set([...lock.targets, target])].sort();
+  if (!existsSync(join(dest, AVALONIA_FILE))) {
+    delete lock.files[AVALONIA_FILE];
+    lock.targets = lock.targets.filter((t) => t !== 'avalonia');
+  }
   lock.files = Object.fromEntries(Object.entries(lock.files).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(join(dest, LOCK), `${JSON.stringify(lock, null, 2)}\n`);
 }
 
 const opts = args(process.argv.slice(2));
+if (!opts.check && opts.target === 'avalonia') {
+  fail(`Nothing to copy: Avalonia apps use the NuGet package PlainBytes.Ui.Avalonia. Install it with: ${AVALONIA_INSTALL}`);
+}
 if (!opts.dest) fail('Missing --dest <dir>');
 const dest = resolve(opts.dest);
 if (opts.check) check(dest);
