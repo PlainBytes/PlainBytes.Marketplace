@@ -57,5 +57,6 @@ test('style outputs generated when a style dir exists', async () => {
   const { written } = await generate(dir, { check: false });
   for (const f of ['tokens.css', 'components.css', 'tokens.avalonia.axaml'])
     assert.ok(written.includes(`plugins/plainbytes-style/style/${f}`) || (await stat(join(dir, 'plugins/plainbytes-style/style', f))), f);
-  assert.match(await readFile(join(dir, 'plugins/plainbytes-style/style/tokens.css'), 'utf8'), /plainbytes-style v0\.1\.0/);
+  const { version } = JSON.parse(await readFile(join(dir, 'plugins/plainbytes-style/.claude-plugin/plugin.json'), 'utf8'));
+  assert.ok((await readFile(join(dir, 'plugins/plainbytes-style/style/tokens.css'), 'utf8')).includes(`plainbytes-style v${version} `));
 });
