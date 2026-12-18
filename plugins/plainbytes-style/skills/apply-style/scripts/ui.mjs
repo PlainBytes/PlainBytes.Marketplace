@@ -15,7 +15,7 @@ import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PACKAGE = '@plainbytes/ui';
+export const PACKAGE = '@plainbytes/ui';
 const CACHE_VARIABLE = 'PLAINBYTES_STYLE_CACHE';
 const WORK_PREFIX = '.plainbytes-style-tmp-';
 const WORK_MAX_AGE = 60 * 60 * 1000;
@@ -37,7 +37,9 @@ function remove(dir) {
   }
 }
 
-function compareVersions(a, b) {
+/** Orders two versions by semver, for use in sort. */
+export function compareVersions(a, b) {
+  for (const version of [a, b]) if (!SEMVER.test(version)) throw new Error(`${version} is not a version number of ${PACKAGE}.`);
   const [, ...left] = SEMVER.exec(a);
   const [, ...right] = SEMVER.exec(b);
   for (let i = 0; i < 3; i++) if (left[i] !== right[i]) return Number(left[i]) - Number(right[i]);
@@ -85,7 +87,8 @@ function declaresPackage(manifest) {
   return ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'].some((key) => json?.[key]?.[PACKAGE]);
 }
 
-function findInstalled(project) {
+/** The project's own copy, or null when the project doesn't use the package. */
+export function findInstalled(project) {
   const folders = projectFolders(project);
   const folder = folders.map((dir) => join(dir, 'node_modules', PACKAGE)).find((dir) => existsSync(dir));
   if (folder) {

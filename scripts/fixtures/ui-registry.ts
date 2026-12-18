@@ -1,10 +1,11 @@
 // A local npm registry that serves @plainbytes/ui, so tests run the real npm without the network.
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { TestContext } from 'node:test';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
@@ -36,6 +37,9 @@ export async function writeUiPackage(folder: string, version: string): Promise<v
   const files = {
     'package.json': `${JSON.stringify({ name: NAME, version })}\n`,
     'dist/tokens.css': `/* @plainbytes/ui v${version} */\n`,
+    'dist/components.css': `/* @plainbytes/ui components v${version} */\n`,
+    'assets/logos/plain-bytes-logo.png': `logo v${version}`,
+    'assets/logos/favicon.png': `favicon v${version}`,
   };
   for (const [name, content] of Object.entries(files)) {
     await mkdir(dirname(join(folder, name)), { recursive: true });
@@ -109,3 +113,41 @@ export async function startUiRegistry(): Promise<UiRegistry> {
     },
   };
 }
+
+export interface Result { code: number | null; out: string; err: string }
+
+// Async, because the registry answers from this process.
+export function run(command: string, args: string[], env: Record<string, string>, cwd: string): Promise<Result> {
+  return new Promise((done, failed) => {
+    const child = spawn(command, args, { env, cwd });
+    const result: Result = { code: null, out: '', err: '' };
+    child.stdout.setEncoding('utf8').on('data', (text) => (result.out += text));
+    child.stderr.setEncoding('utf8').on('data', (text) => (result.err += text));
+    child.on('error', failed).on('close', (code) => done({ ...result, code }));
+  });
+}
+
+/** A project in its own repository, and an environment where npm only knows a fresh registry. */
+export async function setupProject(t: TestContext) {
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'pb-ui-')));
+  const registry = await startUiRegistry();
+  t.after(async () => {
+    await registry.close();
+    await rm(base, { recursive: true, force: true });
+  });
+  const [home, temp, cache, project] = ['home', 'temp', 'cache', 'project'].map((name) => join(base, name));
+  for (const dir of [home, temp, join(project, '.git')]) await mkdir(dir, { recursive: true });
+  const env: Record<string, string> = {
+    PATH: process.env.PATH ?? '',
+    HOME: home,
+    TMPDIR: temp,
+    PLAINBYTES_STYLE_CACHE: cache,
+    npm_config_cache: join(base, 'npm-cache'),
+    npm_config_globalconfig: join(base, 'no-npmrc'),
+    npm_config_registry: registry.url,
+  };
+  return { base, registry, home, temp, cache, project, env };
+}
+
+/** Where a project's own copy of the package is. */
+export const installed = (dir: string) => join(dir, 'node_modules', NAME);

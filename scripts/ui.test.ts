@@ -1,57 +1,26 @@
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readFile, readdir, realpath, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startUiRegistry, writeUiPackage } from './fixtures/ui-registry.ts';
+import { installed, run, setupProject, writeUiPackage } from './fixtures/ui-registry.ts';
+import type { Result } from './fixtures/ui-registry.ts';
 
 const script = fileURLToPath(new URL('../plugins/plainbytes-style/skills/apply-style/scripts/ui.mjs', import.meta.url));
 
-interface Result { code: number | null; out: string; err: string }
-
-// Async, because the registry answers from this process.
-function run(command: string, args: string[], env: Record<string, string>, cwd: string): Promise<Result> {
-  return new Promise((done, failed) => {
-    const child = spawn(command, args, { env, cwd });
-    const result: Result = { code: null, out: '', err: '' };
-    child.stdout.setEncoding('utf8').on('data', (text) => (result.out += text));
-    child.stderr.setEncoding('utf8').on('data', (text) => (result.err += text));
-    child.on('error', failed).on('close', (code) => done({ ...result, code }));
-  });
-}
-
 async function setup(t: TestContext) {
-  const base = await realpath(await mkdtemp(join(tmpdir(), 'pb-ui-')));
-  const registry = await startUiRegistry();
-  t.after(async () => {
-    await registry.close();
-    await rm(base, { recursive: true, force: true });
-  });
-  const [home, temp, cache, project] = ['home', 'temp', 'cache', 'project'].map((name) => join(base, name));
-  for (const dir of [home, temp, join(project, '.git')]) await mkdir(dir, { recursive: true });
-  const env: Record<string, string> = {
-    PATH: process.env.PATH ?? '',
-    HOME: home,
-    TMPDIR: temp,
-    PLAINBYTES_STYLE_CACHE: cache,
-    npm_config_cache: join(base, 'npm-cache'),
-    npm_config_globalconfig: join(base, 'no-npmrc'),
-    npm_config_registry: registry.url,
-  };
+  const context = await setupProject(t);
+  const { base, temp, cache, project, env } = context;
   const ui = (dir = project, extra: Record<string, string> = {}) => run(process.execPath, [script, '--project', dir], { ...env, ...extra }, base);
   /** Only finished versions are left in the cache, and none of the script's own temp folders. */
   const assertCached = async (...versions: string[]) => {
     assert.deepEqual(existsSync(cache) ? (await readdir(cache)).sort() : [], versions);
     assert.deepEqual((await readdir(temp)).filter((name) => name.startsWith('plainbytes-style-')), []);
   };
-  return { base, registry, home, temp, cache, project, env, ui, assertCached };
+  return { ...context, ui, assertCached };
 }
-
-const installed = (dir: string) => join(dir, 'node_modules/@plainbytes/ui');
 
 function found(r: Result): { version: string; folder: string; source: string } {
   assert.equal(r.code, 0, r.err);
