@@ -44,7 +44,6 @@
     },
     { "type": "required_signatures" },
     { "type": "require_secret_scanning_alert_resolution", "parameters": { "secret_types": ["provider_patterns"] } },
-    { "type": "code_quality", "parameters": { "severity": "errors" } },
-    { "type": "copilot_code_review", "parameters": { "review_on_push": false, "review_draft_pull_requests": false } }
+    { "type": "code_quality", "parameters": { "severity": "errors" } }
   ]
 }

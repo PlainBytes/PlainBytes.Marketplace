@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- `repo-scaffold` no longer adds the `copilot_code_review` rule to the branch ruleset, so Copilot doesn't review every pull request automatically. Repos that already have the rule keep it until their ruleset is updated.
+
 ## 0.4.0
 
 - New `git-conventions` skill. It covers branch names (`feature/<issue>-<summary>`, `bug/<issue>-<summary>`), plain sentence case commit messages and pull request titles, short pull request bodies, release labels, keeping a branch up to date, squash merging, signed commits, and the checks to run before committing.
