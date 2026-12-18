@@ -30,7 +30,7 @@ The ruleset in `assets/ruleset.json`:
 - **code_scanning:** blocks merging when CodeQL finds an error, or a security alert of high severity or above.
 - **require_secret_scanning_alert_resolution:** blocks merging until secret scanning alerts are resolved.
 - **code_quality:** blocks merging on GitHub Code Quality errors.
-- **copilot_code_review:** asks Copilot to review each pull request. It doesn't block merging.
+- Copilot code review isn't requested automatically. Ask for it on a pull request when you want it.
 - **bypass_actors** is empty, so the rules apply to admins too.
 
 The tag rulesets cover release tags, `v1.2.3` and `1.2.3` by default. The publishing environments trust any tag that matches, so whoever can push one can publish.
@@ -147,7 +147,7 @@ Apply it only after the CI and security workflows have run on the default branch
    ```
 
    An update replaces the whole rule list. Keep any rules the existing ruleset has beyond the standard, and name them in the report.
-3. If GitHub rejects `copilot_code_review` or `code_quality` because the feature isn't available to the account, remove that rule, apply the rest and report it.
+3. If GitHub rejects `code_quality` because the feature isn't available to the account, remove that rule, apply the rest and report it.
    Keep `code_quality` only when GitHub Code Quality is turned on for the repo (**Settings → Code security → Code Quality**). `security.yml` runs CodeQL security analysis, not Code Quality. If Code Quality is off, remove the rule and tell the person how to turn it on, because otherwise pull requests can wait for quality results that never come.
 4. `required_signatures` blocks direct pushes of unsigned commits, including from workflows that commit with `GITHUB_TOKEN` through git. If a workflow pushes to the default branch, tell the person before applying it.
 
