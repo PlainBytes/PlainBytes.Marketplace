@@ -72,12 +72,3 @@ test('style-review gets an exact copy of the apply-style scripts, and check name
   await rm(join(dir, copies[1]));
   assert.deepEqual((await generate(dir, { check: true })).stale, copies);
 });
-
-test('style outputs generated when a style dir exists', async () => {
-  const dir = await freshReal();
-  const { written } = await generate(dir, { check: false });
-  for (const f of ['tokens.css', 'components.css', 'tokens.avalonia.axaml'])
-    assert.ok(written.includes(`plugins/plainbytes-style/style/${f}`) || (await stat(join(dir, 'plugins/plainbytes-style/style', f))), f);
-  const { version } = JSON.parse(await readFile(join(dir, 'plugins/plainbytes-style/.claude-plugin/plugin.json'), 'utf8'));
-  assert.ok((await readFile(join(dir, 'plugins/plainbytes-style/style/tokens.css'), 'utf8')).includes(`plainbytes-style v${version} `));
-});

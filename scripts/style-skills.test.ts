@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { cp, readFile, readdir, writeFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { installed, run, setupProject, writeUiPackage } from './fixtures/ui-registry.ts';
 import { checkSkill } from './lib/skills.ts';
 
 const skills = fileURLToPath(new URL('../plugins/plainbytes-style/skills', import.meta.url));
 const names = ['apply-style', 'style-review'];
+const root = fileURLToPath(new URL('../', import.meta.url));
 
 // What the skills read from the package. A path that PlainBytes.Ui moves or removes breaks them.
 const PACKAGE_PATHS = [
@@ -94,4 +95,41 @@ test('the install commands name no version', async () => {
   for (const manager of ['npm install', 'pnpm add', 'yarn add']) {
     assert.deepEqual(commands.filter((m) => m[1] === manager).map((m) => m[2]).sort(), ['', '@latest']);
   }
+});
+
+test('the repo holds no copy of the style guide', () => {
+  assert.ok(!existsSync(join(root, 'plugins/plainbytes-style/style')), 'the style guide lives in PlainBytes.Ui');
+});
+
+/** A version tied to the package name: a pin, a number with a dot right after the name, or "0.3 of" before it. */
+const UI_VERSION = new RegExp([
+  String.raw`@plainbytes/ui@[\^~<>=\s]*v?\d`,
+  String.raw`@plainbytes/ui["'\x60]?[\s:("'\x60]*(?:version\s+)?[\^~<>=\s]*v?\d+\.\d`,
+  String.raw`\d\.\d[\w.-]* of ["'\x60]?@plainbytes/ui`,
+].join('|'), 'i');
+
+test('a version of @plainbytes/ui is told apart from other numbers', () => {
+  for (const line of [
+    'npm install @plainbytes/ui@1', '@plainbytes/ui@^1.2', '"@plainbytes/ui": ">= 0.3"', '"@plainbytes/ui": "0.3.0"',
+    '`@plainbytes/ui` 0.3.0', '@plainbytes/ui v0.3.0', '`@plainbytes/ui` (0.3)', 'Use `@plainbytes/ui` version 0.3.', 'Use version 0.3 of `@plainbytes/ui`.',
+  ]) assert.match(line, UI_VERSION);
+  for (const line of [
+    'npm install @plainbytes/ui@latest', '@plainbytes/ui v<version>', 'The site imports `@plainbytes/ui` (3 stylesheets).',
+    '1. Install `@plainbytes/ui`. 2. Import the stylesheets.', 'Installing `@plainbytes/ui` needs Node 24.0.0 or later.',
+    'Copies from plainbytes-style 0.1.0 move to `@plainbytes/ui`.',
+  ]) assert.doesNotMatch(line, UI_VERSION);
+});
+
+test('no shipped skill file, README.md or AGENTS.md names a version of @plainbytes/ui', async () => {
+  const shipped = (await readdir(join(root, 'plugins'), { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)))
+    .filter((file) => /^plugins\/[^/]+\/skills\//.test(file));
+  assert.ok(shipped.includes('plugins/plainbytes-style/skills/apply-style/SKILL.md'));
+  const found: string[] = [];
+  for (const file of [...shipped, 'README.md', 'AGENTS.md']) {
+    const lines = (await readFile(join(root, file), 'utf8')).split('\n');
+    lines.forEach((line, i) => UI_VERSION.test(line) && found.push(`${file}:${i + 1}: ${line.trim()}`));
+  }
+  assert.deepEqual(found, []);
 });

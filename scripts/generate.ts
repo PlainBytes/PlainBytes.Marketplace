@@ -1,25 +1,12 @@
-// Generates every harness manifest, the style outputs and the style-review scripts from the hand-written sources.
+// Generates every harness manifest and the style-review scripts from the hand-written sources.
 // Usage: node scripts/generate.ts [--check]
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { emitAll, type OutFile } from './lib/emit.ts';
 import { loadMarketplace } from './lib/sources.ts';
-import { componentsCss, tokensAvalonia, tokensCss } from './lib/tokens.ts';
 
 const STYLE_PLUGIN = 'plainbytes-style';
-
-async function styleOutputs(root: string, version: string): Promise<OutFile[]> {
-  const dir = `plugins/${STYLE_PLUGIN}/style`;
-  if (!existsSync(join(root, dir, 'tokens.json'))) return [];
-  const tokens = JSON.parse(await readFile(join(root, dir, 'tokens.json'), 'utf8'));
-  const bundle = await readFile(join(root, dir, 'components/bundle.css'), 'utf8');
-  return [
-    { path: `${dir}/tokens.css`, content: tokensCss(tokens, version) },
-    { path: `${dir}/components.css`, content: componentsCss(bundle, version) },
-    { path: `${dir}/tokens.avalonia.axaml`, content: tokensAvalonia(tokens, version) },
-  ];
-}
 
 /** style-review also works when it is installed without apply-style, so it has its own copy of the scripts. */
 async function reviewScripts(root: string): Promise<OutFile[]> {
@@ -36,8 +23,8 @@ async function current(path: string): Promise<string | null> {
 
 export async function generate(root: string, opts: { check: boolean }): Promise<{ written: string[]; stale: string[] }> {
   const { marketplace, plugins } = await loadMarketplace(root);
-  const style = plugins.find((p) => p.name === STYLE_PLUGIN);
-  const files = [...emitAll(marketplace, plugins), ...(style ? [...await styleOutputs(root, style.version), ...await reviewScripts(root)] : [])];
+  const hasStyle = plugins.some((p) => p.name === STYLE_PLUGIN);
+  const files = [...emitAll(marketplace, plugins), ...(hasStyle ? await reviewScripts(root) : [])];
   const written: string[] = [];
   const stale: string[] = [];
   for (const f of files) {

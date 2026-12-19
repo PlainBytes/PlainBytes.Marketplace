@@ -1,1 +1,0 @@
-Project marks follow the PlainBytes recipe: the gradient hexagon outline with one gradient glyph inside. `system-extensions.png` (800×800 PNG, a gear with a lead) is System.Extensions' mark. Projects without one use the PlainBytes mark.
