@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Finds the @plainbytes/ui package: the copy installed in the project, else the latest from npm, else the newest cached.
 //
-//   node ui.mjs [--project <dir>]
+//   node ui.mjs [--project <dir>] [--latest]
 //
 // Prints {"version","folder","source"} as one JSON line. Notes go to stderr. The source is:
 //   installed  the project's own copy
 //   npm        the latest version according to npm, downloaded now or by an earlier run
 //   cache      the newest version downloaded earlier, because npm could not be used
+//
+// --latest adds "latest", the latest version according to npm, or null when npm could not be used.
 //
 // Node built-ins only: this runs from any harness's plugin cache.
 import { spawnSync } from 'node:child_process';
@@ -257,19 +259,35 @@ export function resolveUi(project = process.cwd()) {
   }
 }
 
-function projectArgument(argv) {
-  let project;
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] !== '--project') throw new Error(`Unknown argument ${argv[i]}`);
-    project = argv[++i];
-    if (!project) throw new Error('Missing folder after --project');
+/** The latest version to compare `ui` with, or null when npm can't be used. Only an installed copy needs to ask npm. */
+function latestFor(ui) {
+  if (ui.source === 'npm') return ui.version;
+  if (ui.source === 'cache') return null; // resolveUi already said why
+  try {
+    return latestVersion();
+  } catch (e) {
+    console.error(`Could not check for a newer version of ${PACKAGE}, so a newer one may exist.\n${e.message}`);
+    return null;
   }
-  return project;
+}
+
+function args(argv) {
+  const out = { project: undefined, latest: false };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--latest') out.latest = true;
+    else if (argv[i] === '--project') {
+      out.project = argv[++i];
+      if (!out.project) throw new Error('Missing folder after --project');
+    } else throw new Error(`Unknown argument ${argv[i]}`);
+  }
+  return out;
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    console.log(JSON.stringify(resolveUi(projectArgument(process.argv.slice(2)))));
+    const { project, latest } = args(process.argv.slice(2));
+    const ui = resolveUi(project);
+    console.log(JSON.stringify(latest ? { ...ui, latest: latestFor(ui) } : ui));
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

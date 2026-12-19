@@ -36,7 +36,7 @@ For each file type, look for the following.
 - Hype words ("blazing", "next-gen", "powerful", "seamless").
 
 **Vendored files**
-- For every `.plainbytes-style.json` in the project, run `node <apply-style skill folder>/scripts/vendor.mjs --check --dest <its folder>`. The apply-style skill sits next to this one at `../apply-style/`. Report every line that isn't `ok`.
+- For every `.plainbytes-style.json` in the project, run `node <this skill folder>/scripts/vendor.mjs --check --dest <its folder>`. Report every file that isn't `ok`: `modified` and `missing` as findings, `outdated` as a note after the findings. If the check says it could not check for a newer version, say so in the report, because the files may be outdated.
 
 ## Report
 

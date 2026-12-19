@@ -16,6 +16,8 @@ export interface UiRegistry {
   url: string;
   /** Versions whose tarball was requested, in order. */
   downloads: string[];
+  /** How often the package's metadata was requested. */
+  readonly lookups: number;
   publish(version: string, options?: PublishOptions): Promise<void>;
   /** Holds tarball responses until `count` requests are waiting, then answers only the first. */
   holdDownloads(count: number): void;
@@ -63,6 +65,7 @@ export async function startUiRegistry(): Promise<UiRegistry> {
   const versions: Record<string, unknown> = {};
   const downloads: string[] = [];
   let latest = '';
+  let lookups = 0;
   let holdUntil = 0;
   const held: (() => void)[] = [];
   const releaseDownloads = () => {
@@ -80,6 +83,7 @@ export async function startUiRegistry(): Promise<UiRegistry> {
     const path = decodeURIComponent(req.url ?? '');
     const version = /^\/@plainbytes\/ui\/-\/ui-(.+)\.tgz$/.exec(path)?.[1];
     if (version && tarballs.has(version)) return sendTarball(res, version);
+    if (path === `/${NAME}`) lookups++;
     if (path === `/${NAME}` && latest) {
       return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ name: NAME, 'dist-tags': { latest }, versions }));
     }
@@ -91,6 +95,9 @@ export async function startUiRegistry(): Promise<UiRegistry> {
   return {
     url,
     downloads,
+    get lookups() {
+      return lookups;
+    },
     async publish(version, { wrongIntegrity = false, publishedAs = version } = {}) {
       const tarball = await pack(version);
       const checksum = createHash('sha512').update(wrongIntegrity ? 'something else' : tarball).digest('base64');

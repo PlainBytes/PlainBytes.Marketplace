@@ -49,11 +49,32 @@ test('check finds missing file', async () => {
   assert.deepEqual((await generate(dir, { check: true })).stale, ['plugins/beta/index.js']);
 });
 
-test('style outputs generated when a style dir exists', async () => {
+async function freshReal(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'pb-gen-real-'));
   const root = new URL('../', import.meta.url).pathname;
   await cp(join(root, 'marketplace.yml'), join(dir, 'marketplace.yml'));
   await cp(join(root, 'plugins'), join(dir, 'plugins'), { recursive: true });
+  return dir;
+}
+
+test('style-review gets an exact copy of the apply-style scripts, and check names a stale or missing one', async () => {
+  const dir = await freshReal();
+  const skills = 'plugins/plainbytes-style/skills';
+  const copies = ['ui.mjs', 'vendor.mjs'].map((name) => `${skills}/style-review/scripts/${name}`);
+  await rm(join(dir, skills, 'style-review/scripts'), { recursive: true, force: true });
+  await generate(dir, { check: false });
+  for (const copy of copies) {
+    assert.deepEqual(await readFile(join(dir, copy)), await readFile(join(dir, copy.replace('style-review', 'apply-style'))), copy);
+  }
+  assert.deepEqual((await generate(dir, { check: true })).stale, []);
+
+  await appendFile(join(dir, skills, 'apply-style/scripts/ui.mjs'), '// changed\n');
+  await rm(join(dir, copies[1]));
+  assert.deepEqual((await generate(dir, { check: true })).stale, copies);
+});
+
+test('style outputs generated when a style dir exists', async () => {
+  const dir = await freshReal();
   const { written } = await generate(dir, { check: false });
   for (const f of ['tokens.css', 'components.css', 'tokens.avalonia.axaml'])
     assert.ok(written.includes(`plugins/plainbytes-style/style/${f}`) || (await stat(join(dir, 'plugins/plainbytes-style/style', f))), f);

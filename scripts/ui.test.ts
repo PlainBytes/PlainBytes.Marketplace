@@ -14,15 +14,16 @@ async function setup(t: TestContext) {
   const context = await setupProject(t);
   const { base, temp, cache, project, env } = context;
   const ui = (dir = project, extra: Record<string, string> = {}) => run(process.execPath, [script, '--project', dir], { ...env, ...extra }, base);
+  const uiLatest = () => run(process.execPath, [script, '--project', project, '--latest'], env, base);
   /** Only finished versions are left in the cache, and none of the script's own temp folders. */
   const assertCached = async (...versions: string[]) => {
     assert.deepEqual(existsSync(cache) ? (await readdir(cache)).sort() : [], versions);
     assert.deepEqual((await readdir(temp)).filter((name) => name.startsWith('plainbytes-style-')), []);
   };
-  return { ...context, ui, assertCached };
+  return { ...context, ui, uiLatest, assertCached };
 }
 
-function found(r: Result): { version: string; folder: string; source: string } {
+function found(r: Result): { version: string; folder: string; source: string; latest?: string | null } {
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /^\{.*\}\n$/);
   return JSON.parse(r.out);
@@ -265,6 +266,46 @@ test('the default cache folder is in the user cache', { skip: process.platform !
   assert.equal(found(await ui(project, unset)).folder, join(home, '.cache/plainbytes-style/0.3.0'));
   const xdg = join(base, 'xdg');
   assert.equal(found(await ui(project, { ...unset, XDG_CACHE_HOME: xdg })).folder, join(xdg, 'plainbytes-style/0.3.0'));
+});
+
+test('--latest names the newest release next to an older or current installed copy, without a download', async (t) => {
+  const { registry, project, uiLatest, assertCached } = await setup(t);
+  await registry.publish('0.4.0');
+  for (const version of ['0.2.0', '0.4.0']) {
+    await writeUiPackage(installed(project), version);
+    assert.deepEqual(found(await uiLatest()), { version, folder: installed(project), source: 'installed', latest: '0.4.0' });
+  }
+  assert.deepEqual(registry.downloads, []);
+  await assertCached();
+});
+
+test('--latest repeats a version from npm without asking again', async (t) => {
+  const { registry, cache, ui, uiLatest } = await setup(t);
+  await registry.publish('0.3.0');
+  await ui();
+  const before = registry.lookups;
+  assert.deepEqual(found(await uiLatest()), { version: '0.3.0', folder: join(cache, '0.3.0'), source: 'npm', latest: '0.3.0' });
+  assert.equal(registry.lookups - before, 1);
+});
+
+test('offline, --latest is null next to an installed copy and says why', async (t) => {
+  const { registry, project, uiLatest } = await setup(t);
+  await registry.close();
+  await writeUiPackage(installed(project), '0.2.0');
+  const r = await uiLatest();
+  assert.deepEqual(found(r), { version: '0.2.0', folder: installed(project), source: 'installed', latest: null });
+  assert.match(r.err, /Could not check for a newer version/);
+  assert.match(r.err, /ECONNREFUSED/);
+});
+
+test('offline, --latest is null next to a cached version and says why once', async (t) => {
+  const { registry, cache, uiLatest } = await setup(t);
+  await registry.close();
+  await writeUiPackage(join(cache, '0.3.0'), '0.3.0');
+  const r = await uiLatest();
+  assert.deepEqual(found(r), { version: '0.3.0', folder: join(cache, '0.3.0'), source: 'cache', latest: null });
+  assert.match(r.err, /cached version 0\.3\.0/);
+  assert.equal(r.err.match(/^npm error code ECONNREFUSED$/gm)?.length, 1, r.err);
 });
 
 test('rejects unknown arguments', async (t) => {
