@@ -12,6 +12,16 @@ import { promisify } from 'node:util';
 
 const NAME = '@plainbytes/ui';
 
+// The stylesheets and assets in the real package's exports, so a path that projects can't import fails here too.
+const EXPORTS = {
+  './tokens.css': './dist/tokens.css',
+  './components.css': './dist/components.css',
+  './fonts.css': './dist/fonts.css',
+  './tokens.json': './dist/tokens.json',
+  './assets/*': './assets/*',
+  './package.json': './package.json',
+};
+
 export interface UiRegistry {
   url: string;
   /** Versions whose tarball was requested, in order. */
@@ -37,7 +47,7 @@ export interface PublishOptions {
 /** Writes a small @plainbytes/ui package to `folder`. */
 export async function writeUiPackage(folder: string, version: string): Promise<void> {
   const files = {
-    'package.json': `${JSON.stringify({ name: NAME, version })}\n`,
+    'package.json': `${JSON.stringify({ name: NAME, version, exports: EXPORTS })}\n`,
     'dist/tokens.css': `/* @plainbytes/ui v${version} */\n`,
     'dist/components.css': `/* @plainbytes/ui components v${version} */\n`,
     'dist/tokens.json': '{}\n',

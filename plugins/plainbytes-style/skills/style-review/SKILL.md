@@ -16,13 +16,15 @@ The npm package `@plainbytes/ui` holds the style guide. Review against it, never
 3. Read `<ui>/rules/README.md`. For an app, which people work in rather than read, also read `<ui>/rules/apps.md`. Where the two differ, the second wins for apps.
 4. List `<ui>/components/` for the component names, then read `<ui>/components/<Name>/README.md` for each component in the reviewed files. To find the component behind a `pb-*` class, search the `preview.html` files next to the READMEs.
 
+A project **installs the package** when it is a web project built with a bundler or framework, and the `package.json` that builds it, the nearest one at or above its folder, lists `@plainbytes/ui`. Blazor and plain HTML without a bundler never do, whatever `package.json` is near them: they use copied files.
+
 ## Scope
 
 Review the files you were pointed at. With no pointer, review the files changed on the current branch against its base (`git diff --name-only <base>...HEAD`). Fall back to UI and docs files across the project only when the branch has no changes.
 
 ## Checks
 
-Look for the following. Skip the style files that `.plainbytes-style.json` lists, because the last check covers them.
+Look for the following. Skip copied style files, because the last check covers them: those that a `.plainbytes-style.json` lists, and any `tokens.css` or `components.css` whose first line names `@plainbytes/ui` or `plainbytes-style`.
 
 **CSS, SCSS, Tailwind classes, Razor and XAML styles**
 - A gradient anywhere except inside the logo image (`linear-gradient`, `radial-gradient`, `bg-gradient-*`, `LinearGradientBrush`).
@@ -33,7 +35,7 @@ Look for the following. Skip the style files that `.plainbytes-style.json` lists
 - A theme toggle, or a dark mode driven by anything other than `prefers-color-scheme` or the OS theme variant.
 - Motion that the States section of the rules doesn't allow, or that ignores `prefers-reduced-motion`. The package's spinners are allowed in apps.
 - A missing focus style, or one that differs from the States section and the component's README. In Blazor, `outline: none` on `h1:focus` is not a finding, because the router focuses the heading on page load.
-- Fonts other than Archivo and JetBrains Mono, or mono type used for headings or labels. Loading them from Google Fonts is not a finding in a project that doesn't install the package.
+- Fonts other than Archivo and JetBrains Mono, or mono type used for headings or labels. A Google Fonts link or import is a finding only in a project that installs the package.
 - `pb-*` markup that goes against its component's README.
 
 **Copy (README, docs, UI strings, release titles)**
@@ -41,6 +43,8 @@ Look for the following. Skip the style files that `.plainbytes-style.json` lists
 - Hype words ("blazing", "next-gen", "powerful", "seamless", "simply").
 
 **Vendored files**
+- In a project that installs the package, a copied `tokens.css` or `components.css` is a finding, with or without a `.plainbytes-style.json`. Report it once per folder, and leave out the `outdated` notes for those two files. Copied logos are fine.
+- In any other project, copies are right. If a folder of copies has no `.plainbytes-style.json`, add a note that they can't be checked for edits.
 - For every `.plainbytes-style.json` in the project, run `node <this skill folder>/scripts/vendor.mjs --check --dest <its folder>`. It exits 1 when any file isn't `ok`, which is a normal result. Report each of those files: `modified` and `missing` as findings, `outdated` as a note after the findings. If the check says it could not check for a newer version, say so in the report, because the files may be outdated. If it prints a message without any file lines, report that message as it is.
 
 ## Report
@@ -56,5 +60,5 @@ End with a count per rule. If nothing is found, say which files were reviewed an
 Then say which `version` of the guide you used, and add a note when one of these holds. Notes don't count as violations.
 
 - `source` is `cache`: npm could not be reached, so the guide may be old.
-- `latest` is newer than `version`: the project installs an older version. One note is enough.
+- `latest` is newer than `version`: the guide came from an older installed version. One note is enough.
 - `source` is `installed` and `latest` is `null`: you could not check for a newer version.

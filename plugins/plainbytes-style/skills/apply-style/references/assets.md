@@ -1,6 +1,6 @@
 # Logos, marks and favicons
 
-Vendor with `--target assets`. This copies `<ui>/assets/logos/plain-bytes-logo.png` (the PlainBytes mark) and `<ui>/assets/logos/favicon.png` (64px).
+Vendor with `--target assets`, also in a project that installs `@plainbytes/ui`. This copies `<ui>/assets/logos/plain-bytes-logo.png` (the PlainBytes mark) and `<ui>/assets/logos/favicon.png` (64px).
 
 The "Imagery and iconography" section of `<ui>/rules/README.md` covers the sizes, clear space and handling of the mark, project marks, app icons and screenshots. It leaves out the following:
 

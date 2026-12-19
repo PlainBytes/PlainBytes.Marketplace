@@ -1,16 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { cp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run, setupProject } from './fixtures/ui-registry.ts';
+import { installed, run, setupProject, writeUiPackage } from './fixtures/ui-registry.ts';
 import { checkSkill } from './lib/skills.ts';
 
 const skills = fileURLToPath(new URL('../plugins/plainbytes-style/skills', import.meta.url));
 const names = ['apply-style', 'style-review'];
 
-// The PlainBytes.Ui repo keeps these paths in the package, so change both lists together.
+// What the skills read from the package. A path that PlainBytes.Ui moves or removes breaks them.
 const PACKAGE_PATHS = [
   'assets/logos/favicon.png',
   'assets/logos/plain-bytes-logo.png',
@@ -18,6 +19,7 @@ const PACKAGE_PATHS = [
   'components/<Name>/README.md',
   'components/<Name>/preview.html',
   'dist/components.css',
+  'dist/fonts.css',
   'dist/tokens.css',
   'dist/tokens.json',
   'rules/README.md',
@@ -65,7 +67,31 @@ for (const name of names) {
   });
 }
 
-test('the skills name exactly the package files that PlainBytes.Ui guards', async () => {
+test('the skills name exactly the listed package files', async () => {
   const text = (await Promise.all(names.map((name) => readMarkdown(join(skills, name))))).join('\n');
   assert.deepEqual(packagePaths(text), PACKAGE_PATHS);
+});
+
+test('every stylesheet the skills import resolves in an installed package, in load order', async (t) => {
+  const { project } = await setupProject(t);
+  await writeUiPackage(installed(project), '1.2.3');
+  const text = (await Promise.all(names.map((name) => readMarkdown(join(skills, name))))).join('\n');
+  const imports = [...new Set([...text.matchAll(/@plainbytes\/ui\/[\w./-]*\w/g)].map((m) => m[0]))];
+  assert.deepEqual(imports, ['@plainbytes/ui/fonts.css', '@plainbytes/ui/tokens.css', '@plainbytes/ui/components.css']);
+  const { resolve } = createRequire(join(project, 'package.json'));
+  for (const name of imports) assert.equal(resolve(name), join(installed(project), 'dist', basename(name)));
+});
+
+test('both skills define an installed package the same way', async () => {
+  const [apply, review] = await Promise.all(names.map(async (name) => /^A project \*\*installs the package\*\* when .*$/m.exec(await readMarkdown(join(skills, name)))?.[0]));
+  assert.ok(apply);
+  assert.equal(apply, review);
+});
+
+test('the install commands name no version', async () => {
+  const text = await readMarkdown(join(skills, 'apply-style'));
+  const commands = [...text.matchAll(/(npm install|pnpm add|yarn add) @plainbytes\/ui([^\s`]*)/g)];
+  for (const manager of ['npm install', 'pnpm add', 'yarn add']) {
+    assert.deepEqual(commands.filter((m) => m[1] === manager).map((m) => m[2]).sort(), ['', '@latest']);
+  }
 });
