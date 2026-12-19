@@ -7,7 +7,16 @@ description: Review a project, a set of changed files or a pull request against 
 
 Read-only. Report the problems and leave the fixes to the person or to the `apply-style` skill.
 
-The rules live in [the style guide](../../style/rules.md), with component specs in `../../style/components/`. Paths are relative to this file's folder.
+## Read the guide first
+
+The npm package `@plainbytes/ui` holds the style guide. Review against it, never from memory.
+
+1. Run `node <this skill folder>/scripts/ui.mjs --latest --project <project>`, with the folder that holds this SKILL.md and the folder of the app or site under review. It prints one JSON line, and its `folder` is `<ui>` below.
+2. If it exits 1, don't review. If the package is declared but not installed, or its copy is incomplete, ask the person to install the project's dependencies. Otherwise say that you could not review, and report the script's message.
+3. Read `<ui>/rules/README.md`. For an app, which people work in rather than read, also read `<ui>/rules/apps.md`. Where the two differ, the second wins for apps.
+4. List `<ui>/components/` for the component names, then read `<ui>/components/<Name>/README.md` for each component in the reviewed files. To find the component behind a `pb-*` class, search the `preview.html` files next to the READMEs.
+
+A project **installs the package** when it is a web project built with a bundler or framework, and the `package.json` that builds it, the nearest one at or above its folder, lists `@plainbytes/ui`. Blazor and plain HTML without a bundler never do, whatever `package.json` is near them: they use copied files.
 
 ## Scope
 
@@ -15,35 +24,41 @@ Review the files you were pointed at. With no pointer, review the files changed 
 
 ## Checks
 
-For each file type, look for the following.
+Look for the following. Skip copied style files, because the last check covers them: those that a `.plainbytes-style.json` lists, and any `tokens.css` or `components.css` whose first line names `@plainbytes/ui` or `plainbytes-style`.
 
 **CSS, SCSS, Tailwind classes, Razor and XAML styles**
 - A gradient anywhere except inside the logo image (`linear-gradient`, `radial-gradient`, `bg-gradient-*`, `LinearGradientBrush`).
-- Rounded corners on surfaces and controls (`border-radius` above 0, `rounded-*`, `CornerRadius` other than `Radius0` or `Radius1`).
-- Shadows and glow (`box-shadow` used for elevation, `shadow-*`, `drop-shadow`, `BoxShadow`, `DropShadowEffect`). The inset 1px edge on `pb-btn--secondary` is allowed.
-- Hard-coded colours that equal a token value. Report the token to use instead. Hard-coded colours that match no token are off-palette.
-- `magenta` (or `#bd00ad` or `#f25ce4`) on more than one element per screen, as a background band, or as body text.
+- Corners (`border-radius`, `rounded-*`) that don't use the radius token the rules give for that element. Pills and circles (`999px`, `50%`, `rounded-full`) are always findings. In XAML, a `CornerRadius` that isn't a `Radius*` resource.
+- Shadows and glow (`box-shadow`, `shadow-*`, `drop-shadow`, `BoxShadow`, `DropShadowEffect`). Allowed are `shadow-overlay` on surfaces that float, such as menus, dialogs, popovers, tooltips and toasts, and inset edges that draw a border.
+- Hard-coded colours. Compare them with both themes in `<ui>/dist/tokens.css`. If one equals a token value, report the token with the matching role. If it matches none, it is off-palette.
+- `magenta`, or its value from tokens.css, used in a way that the Colour section of the rules doesn't allow.
 - A theme toggle, or a dark mode driven by anything other than `prefers-color-scheme` or the OS theme variant.
-- Motion beyond colour transitions under 150ms, or transitions that ignore `prefers-reduced-motion`.
-- A missing focus style, or one that isn't a 2px `indigo` outline.
-- Fonts other than Archivo and JetBrains Mono, or mono type used for headings or labels.
+- Motion that the States section of the rules doesn't allow, or that ignores `prefers-reduced-motion`. The package's spinners are allowed in apps.
+- A missing focus style, or one that differs from the States section and the component's README. In Blazor, `outline: none` on `h1:focus` is not a finding, because the router focuses the heading on page load.
+- Fonts other than Archivo and JetBrains Mono, or mono type used for headings or labels. A Google Fonts link or import is a finding only in a project that installs the package.
+- `pb-*` markup that goes against its component's README.
 
 **Copy (README, docs, UI strings, release titles)**
-- Title Case or ALL CAPS headings, buttons and nav.
-- Emoji and exclamation marks.
-- Dates not in the `26 Nov 2026` form.
-- Versions that differ from the tag (a `v` added or dropped).
-- Hype words ("blazing", "next-gen", "powerful", "seamless").
+- Anything that goes against the Voice section of the rules. Check headings, buttons, nav, dates, versions and project names.
+- Hype words ("blazing", "next-gen", "powerful", "seamless", "simply").
 
 **Vendored files**
-- For every `.plainbytes-style.json` in the project, run `node <apply-style skill folder>/scripts/vendor.mjs --check --dest <its folder>`. The apply-style skill sits next to this one at `../apply-style/`. Report every line that isn't `ok`.
+- In a project that installs the package, a copied `tokens.css` or `components.css` is a finding, with or without a `.plainbytes-style.json`. Report it once per folder, and leave out the `outdated` notes for those two files. Copied logos are fine.
+- In any other project, copies are right. If a folder of copies has no `.plainbytes-style.json`, add a note that they can't be checked for edits.
+- For every `.plainbytes-style.json` in the project, run `node <this skill folder>/scripts/vendor.mjs --check --dest <its folder>`. It exits 1 when any file isn't `ok`, which is a normal result. Report each of those files: `modified` and `missing` as findings, `outdated` as a note after the findings. If the check says it could not check for a newer version, say so in the report, because the files may be outdated. If it prints a message without any file lines, report that message as it is.
 
 ## Report
 
 One line per finding, grouped by file, most severe first. Use this form:
 
 ```
-path/to/file.css:42  rounded corner on .card (border-radius: 8px)  use var(--radius-0); cut with pb-cut-tr if it is a card
+path/to/file.css:42  pill corners on .tag (border-radius: 999px)  use var(--radius-s)
 ```
 
 End with a count per rule. If nothing is found, say which files were reviewed and that they pass.
+
+Then say which `version` of the guide you used, and add a note when one of these holds. Notes don't count as violations.
+
+- `source` is `cache`: npm could not be reached, so the guide may be old.
+- `latest` is newer than `version`: the guide came from an older installed version. One note is enough.
+- `source` is `installed` and `latest` is `null`: you could not check for a newer version.

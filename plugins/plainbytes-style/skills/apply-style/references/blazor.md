@@ -15,35 +15,19 @@ In `Components/App.razor` (Blazor Web App) or `wwwroot/index.html` (WebAssembly 
 <link rel="stylesheet" href="@Assets["app.css"]" />
 ```
 
-Use `@Assets[...]` only where the template already uses it (.NET 9 and later). Otherwise use plain paths. Put `class="pb"` on `<body>`.
+Use `@Assets[...]` only where the template already uses it (.NET 9 and later). Otherwise use plain paths. Put `class="pb"`, or `class="pb pb-app"` in an app, on `<body>`.
 
 ## The default template
 
 `dotnet new blazor` ships Bootstrap, a dark gradient sidebar and rounded buttons.
 
-- Remove the Bootstrap stylesheet link and the `wwwroot/lib/bootstrap` folder unless the app uses Bootstrap components beyond the template. If it does, keep Bootstrap and override its variables (`--bs-primary`, `--bs-body-bg`, `--bs-border-radius: 0`, `--bs-box-shadow: none`) from the tokens in `app.css`.
-- Replace the sidebar gradient in `MainLayout.razor.css` with a flat `var(--surface-sunken)` panel and a `var(--line)` hairline. The gradient is off-brand.
-- Turn `btn btn-primary` into `pb-btn pb-btn--primary`, and use secondary or ghost for the rest. Allow one primary per page.
-- Restyle `NavMenu` like SiteHeader: label type, `ink` text, and a 2px `indigo` underline on the active link. No icons unless they carry meaning. `NavLink` adds only `.active`, so wrap it to add `aria-current`:
-  ```razor
-  @* NavItem.razor *@
-  @inject NavigationManager Nav
-  @implements IDisposable
-  <NavLink href="@Href" Match="@Match" aria-current="@(IsCurrent ? "page" : null)">@ChildContent</NavLink>
-  @code {
-      [Parameter, EditorRequired] public string Href { get; set; } = "";
-      [Parameter] public NavLinkMatch Match { get; set; } = NavLinkMatch.Prefix;
-      [Parameter] public RenderFragment? ChildContent { get; set; }
-      bool IsCurrent => Match == NavLinkMatch.All
-          ? Nav.ToBaseRelativePath(Nav.Uri).TrimEnd('/') == Href.TrimStart('/').TrimEnd('/')
-          : Nav.ToBaseRelativePath(Nav.Uri).StartsWith(Href.TrimStart('/'), StringComparison.OrdinalIgnoreCase);
-      protected override void OnInitialized() => Nav.LocationChanged += Changed;
-      void Changed(object? s, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
-      public void Dispose() => Nav.LocationChanged -= Changed;
-  }
-  ```
-- `ReconnectModal`, `#blazor-error-ui` and the error boundary text: a flat `surface` panel with a `line` edge, a status in words and a primary button to retry. No spinner animation.
-- Make headings sentence case, and drop the template's "Hello, world!" style exclamation marks.
+- Remove the Bootstrap stylesheet link and the `wwwroot/lib/bootstrap` folder unless the app uses Bootstrap components beyond the template. If it does, keep Bootstrap and override its variables (`--bs-primary`, `--bs-body-bg`, `--bs-border-radius`, `--bs-box-shadow`) from the tokens in `app.css`.
+- Rebuild `MainLayout` and `NavMenu` from the AppShell component, or from SiteHeader for a site, and delete the sidebar gradient in `MainLayout.razor.css`.
+- Turn `btn btn-primary` into `pb-btn pb-btn--primary`, and use secondary or ghost for the rest.
+- Keep `NavLink`, which sets `aria-current="page"` on the active link by itself. Use `<NavLink class="pb-side__item" ...>` in AppShell and a plain `NavLink` in the nav of SiteHeader.
+- Keep the template's `h1:focus { outline: none; }` in `app.css`, but write it as `.pb h1:focus`, or the package's focus ring wins. The router focuses the `h1` on every page load, and it isn't a control.
+- Restyle `ReconnectModal` as the Dialog component, and `#blazor-error-ui` and the error boundary text as a MessageBar. Keep the ids and the `components-*` state classes in `ReconnectModal`, because the template's script and CSS use them. Give the status in words and a button to retry. Replace the template's own animation with the package's Spinner in an app, or with nothing on a site.
+- Fix the template's copy too, such as "Hello, world!".
 - Scoped `.razor.css` files may use `var(--token)` directly.
 
 ## Components

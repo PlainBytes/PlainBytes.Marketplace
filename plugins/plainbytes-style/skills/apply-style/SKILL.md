@@ -1,63 +1,78 @@
 ---
 name: apply-style
-description: Apply the PlainBytes style guide to an existing project, such as a web front-end (Astro, Vite, React, plain HTML, Tailwind, Fluent UI), a Blazor or Avalonia app, README and docs copy, or logos and favicons. Use when asked to make a project look like PlainBytes, adopt the PlainBytes style or design tokens, restyle a UI to the house style, or update vendored PlainBytes style files to a newer version.
+description: Apply the PlainBytes style guide to an existing project, such as a web front-end (Astro, Vite, React, plain HTML, Tailwind, Fluent UI), a Blazor or Avalonia app, README and docs copy, or logos and favicons. Use when asked to make a project look like PlainBytes, adopt the PlainBytes style or design tokens, restyle a UI to the house style, or update its PlainBytes package or vendored style files to a newer version.
 ---
 
 # Apply the PlainBytes style
 
-The style guide in this plugin is the source of truth. Read [the rules](../../style/rules.md) before changing anything. Don't copy the rules into the project; link to them or apply them.
+The npm package `@plainbytes/ui` holds the style guide. Read it there every time, never from memory. Don't copy the rules into the project; link to them or apply them.
 
-Paths below are relative to this file's folder. Resolve them from where this SKILL.md lives, not from the project's working directory.
+Paths below are relative to this file's folder. Resolve them from where this SKILL.md lives, not from the project's working directory. `<ui>/` is the package folder you find next.
 
-## What ships with the guide
+## Read the guide first
+
+1. Run `node <this skill folder>/scripts/ui.mjs --project <project>`, with the folder of the app or site you are styling. It prints one JSON line, and its `folder` is `<ui>`. Check the `source`:
+   - `installed` or `npm`: go on.
+   - `cache`: npm could not be reached. Go on, and tell the person which `version` you used and that it may be old.
+2. If it exits 1 because the package is declared but not installed, or its copy is incomplete, install the project's dependencies with the project's own package manager and run it again. Ask before changing the package manager's settings.
+3. If it still exits 1, stop before editing anything and report its message.
+4. Read `<ui>/rules/README.md`. For an app, which people work in rather than read, also read `<ui>/rules/apps.md`. Where the two differ, the second wins for apps.
+5. List `<ui>/components/` for the component names, then read the README of each component you touch.
 
 | File | Use |
 |------|-----|
-| `../../style/tokens.css` | CSS custom properties, light and dark via `prefers-color-scheme` |
-| `../../style/components.css` | `pb-*` component classes; needs tokens.css first and a `pb` class on a root element |
-| `../../style/components/<Name>/README.md` | What each component is for and what it takes: Button, VersionChip, InstallLine, ProjectCard, ReleaseEntry, SiteHeader |
-| `../../style/assets/logos/` | PlainBytes mark and favicon |
+| `<ui>/dist/fonts.css` | Archivo and JetBrains Mono, served from the package |
+| `<ui>/dist/tokens.css` | CSS custom properties, light and dark via `prefers-color-scheme` |
+| `<ui>/dist/components.css` | `pb-*` component classes; needs tokens.css first and a `pb` class on a root element (`pb pb-app` in an app) |
+| `<ui>/components/<Name>/README.md` | What the component is for and what it takes |
+| `<ui>/components/<Name>/preview.html` | The component's markup |
 
 Avalonia apps get the style from the NuGet package `PlainBytes.Ui.Avalonia` instead of copied files.
 
-Generated style files are never edited in a project. `scripts/vendor.mjs` copies them in from the npm package `@plainbytes/ui` and records the package version and a hash of each copy in `.plainbytes-style.json`, so drift shows up later.
+A project **installs the package** when it is a web project built with a bundler or framework, and the `package.json` that builds it, the nearest one at or above its folder, lists `@plainbytes/ui`. Blazor and plain HTML without a bundler never do, whatever `package.json` is near them: they use copied files.
+
+`scripts/vendor.mjs` makes the copies and records their version and hashes in `.plainbytes-style.json`. Never edit the copies or the package's files.
+
+**Never delete or overwrite a copied stylesheet or logo, or a file in its way, also with `--force`, unless it is proven to be an untouched copy:** `vendor.mjs --check` lists it as `ok` or `outdated`, or it is identical to the [original its first line names](references/web.md#find-the-edits-in-a-copy) or, for a logo, to the one in `<ui>/assets/logos/`. Anything else holds the project's own work. Move the edits of a stylesheet into the app's own CSS, and then it may go. If a logo is in the way, rename it and point its links at the new name.
 
 ## Workflow
 
 1. **Detect the targets.** Look at the project, then pick every target that applies.
-   - `astro.config.*`, `vite.config.*`, `index.html`, `next.config.*`, or a `package.json` with a UI framework means web. See [web](references/web.md).
-   - `*.razor` files or a `wwwroot/` folder means Blazor. See [blazor](references/blazor.md).
+   - `astro.config.*`, `vite.config.*`, `index.html`, `next.config.*`, a `package.json` with a UI framework, or a `wwwroot/` folder without `*.razor` files means web. See [web](references/web.md).
+   - `*.razor` files mean Blazor, and not web, even with a `package.json` or a `wwwroot/index.html`. See [blazor](references/blazor.md).
    - `*.axaml` files or an `Avalonia` package reference means Avalonia. See [avalonia](references/avalonia.md).
    - A `README.md` or `docs/` folder means copy. See [readme and docs](references/readme-docs.md). This applies to every project.
    - An app icon, favicon, header logo or social image means assets. See [assets](references/assets.md).
 2. **Find the existing styling.** Note any design system already in use (Tailwind config, Fluent UI or MUI theme, Bootstrap, a CSS variables file, XAML resource dictionaries). Map the PlainBytes tokens into that system instead of adding a second palette next to it.
-3. **Vendor the files.** An Avalonia project copies nothing: run `dotnet add package PlainBytes.Ui.Avalonia` in the app project instead. For every other target, run this once, with a folder the project's build already serves or bundles:
-   ```sh
-   node <this skill folder>/scripts/vendor.mjs --target web --dest <project>/src/styles
-   ```
-   The script uses the version of `@plainbytes/ui` that the project installs. If the project doesn't use the package, it takes the latest from npm, or the newest version it downloaded before when npm can't be reached. If it says the package is declared but not installed, install the project's dependencies first. It stops rather than replace newer files with an older downloaded version, so run it again when npm can be reached.
+3. **Add the style files.** Pick the way for each target:
+   - **Web, built with a bundler or framework:** install the package. See [web](references/web.md), also when the project still has copies.
+   - **Avalonia:** run `dotnet add package PlainBytes.Ui.Avalonia` in the app project. It copies nothing.
+   - **Blazor, plain HTML without a bundler, and logos in any project:** copy the files, once per target, into a folder that the project's build already serves:
+     ```sh
+     node <this skill folder>/scripts/vendor.mjs --target web --dest <project>/css/plainbytes
+     ```
+     Targets are `web`, `blazor` (the same files as `web`) and `assets`. Give `assets` its own folder, such as `public/img/plainbytes/` or `wwwroot/img/plainbytes/`, so it doesn't collide with the project's existing `favicon.png`. Then point the favicon link at the vendored copy.
 
-   Targets are `web`, `blazor` (the same files as `web`) and `assets`. Give `assets` its own folder, such as `public/img/plainbytes/` or `wwwroot/img/plainbytes/`, so it doesn't collide with the project's existing `favicon.png`. Then point the favicon link at the vendored copy. If the script refuses because a file was changed by hand, read the file. Move project-specific rules into a separate stylesheet, then re-run with `--force`. Never pass `--force` without looking first.
-4. **Wire the files in.** Load order is tokens, then components, then the app's own styles. Load the fonts: Archivo 400 to 700 and JetBrains Mono 400 and 500. The target reference says exactly how for each stack. In Avalonia, add `<pb:PlainBytesTheme />` after `<FluentTheme />` in the app's styles instead.
-5. **Map the components.** Replace ad-hoc buttons, version labels, code blocks, cards and headers with the `pb-*` markup from each component README. Replace hard-coded colours, radii and shadows with tokens. Delete what the guide forbids: gradients outside the logo, rounded corners, drop shadows, glow, and theme toggles (the theme follows the system).
-6. **Fix the copy.** Follow [readme and docs](references/readme-docs.md): sentence case, verb-first buttons, no emoji, no exclamation marks, dates as `26 Nov 2026`, versions exactly as tagged.
+     The script uses the version of `@plainbytes/ui` that the project installs. If the project doesn't use the package, it takes the latest from npm, or the newest version it downloaded before when npm can't be reached. It stops rather than replace newer files with an older downloaded version, so run it again when npm can be reached.
+
+     If the script refuses, clear each file it lists by the rule above, then re-run, with `--force` if one is still in place. If a listed file was never a copy, use another folder.
+4. **Wire the files in.** Load order is fonts, tokens, components, then the app's own styles. The target reference says exactly how for each stack. In Avalonia, add `<pb:PlainBytesTheme />` after `<FluentTheme />` in the app's styles instead.
+5. **Map the components.** Replace ad-hoc buttons, version labels, code blocks, cards and headers with the `pb-*` markup from each component's preview, used as its README says. Replace hard-coded colours, radii and shadows with the tokens that the rules give for that element. Delete what the rules forbid. Also delete theme toggles, because light and dark follow the system.
+6. **Fix the copy.** Follow the Voice section of the rules and [readme and docs](references/readme-docs.md), in UI strings too.
 7. **Verify.**
    - Run the project's build and tests.
-   - Run `node <this skill folder>/scripts/vendor.mjs --check --dest <dir>` for each vendored folder. Every file must read `ok`. The check asks npm for the latest version. Offline it still finds `modified` and `missing` files, but says it could not check for a newer version. Pass that on to the user, because the files may be outdated.
-   - Run the `style-review` skill over the changed files and fix what it reports.
-   - When you can view the UI, check light and dark, 390px and 1280px widths, a visible focus ring, and at most one magenta element per screen.
+   - In a project that installs the package, search its files for `fonts.googleapis.com` and copied stylesheets, and replace any as [web](references/web.md#replace-copied-files-with-the-package) says.
+   - Run `node <this skill folder>/scripts/vendor.mjs --check --dest <dir>` for each vendored folder. Every file must read `ok`, otherwise it exits 1. The check asks npm for the latest version. Offline it still finds `modified` and `missing` files, but says it could not check for a newer version. Pass that on to the user, because the files may be outdated.
+   - Run the `style-review` skill, if it is installed, over the changed files and fix what it reports.
+   - When you can view the UI, check light and dark, 390px and 1280px widths, and a visible focus ring.
 
 ## Elements the guide has no component for
 
-Build them from tokens in the same spirit, and keep them flat and square:
+Check the component list first: tables, inputs, dialogs and empty states have one, and MessageBar covers toasts. Build the rest from tokens in the same spirit:
 
-- Tables: `label` type for heads, `line` hairlines between rows, no zebra fills and no outer box. Numbers and versions use `version` mono type.
-- Inputs and selects: `surface` fill, a 1px `line-strong` border, square corners, `body` type, and the standard focus ring. Errors use `signal-fail` with a word.
-- Dialogs and toasts: a `surface` panel with a 1px `line` edge and no shadow. Dim the backdrop with a translucent `ink`, not a blur.
-- Nav links: mark the current one with `aria-current="page"` as well as the `indigo` underline. Blazor's `NavLink` only adds `.active`, so style both. The [blazor reference](references/blazor.md) shows how to add `aria-current`.
-- Header wordmark: the SiteHeader shows the product's own name next to its mark. Only PlainBytes's own sites say "PlainBytes". For an app, use the app's display name. Use the PlainBytes mark only when the app has no mark of its own.
-- Framework chrome (reconnect dialogs, error bars, loading states, validation messages): restyle them as dialogs or banners per the bullets above. Replace spinners and pulsing animations with a short status in words ("Reconnecting"). Use `signal-fail` and `signal-ok` only with words.
-- External links: a plain text link, or a ghost button whose label says where it goes ("View on GitHub"). Add a 16px single-stroke external-link icon only when the label can't say it.
+- Nav links: mark the current one with `aria-current="page"`, which the component styles rely on.
+- Header wordmark: on a product's own site, the SiteHeader shows the product's name next to its mark. Only PlainBytes's own sites say "PlainBytes". Use the PlainBytes mark only when the product has no mark of its own.
+- Framework chrome (reconnect dialogs, error bars, loading states, validation messages): restyle it as the Dialog, MessageBar or Field component. Say the status in words ("Reconnecting"). An app may show the package's Spinner beside them; replace every other spinner or pulsing animation.
 
 ## Don't invent content
 
@@ -65,20 +80,16 @@ Restyle what the project already says. Never add placeholder install commands, v
 
 ## Updating to a newer style version
 
-Run `node <this skill folder>/scripts/vendor.mjs --check --dest <dir>` first, then handle each file by its status:
+**A web project built with a bundler or framework that still has copied stylesheets:** don't refresh them. Replace them as [web](references/web.md#replace-copied-files-with-the-package) says.
+
+**A project that installs the package:** update it in the folder whose `package.json` lists it, with the project's package manager: `npm install @plainbytes/ui@latest`, `pnpm add @plainbytes/ui@latest` or `yarn add @plainbytes/ui@latest`. Vendored logos are copies, so check them too.
+
+**Copied files in Blazor and plain HTML without a bundler, and copied logos in any project:** run `node <this skill folder>/scripts/vendor.mjs --check --dest <dir>`, then handle each file by its status:
 
 - `outdated`: the file is older than the latest `@plainbytes/ui`, or was copied before the files came from that package. If the check says the project installs an older version, update `@plainbytes/ui` in the project first, because the script copies the installed version. Then re-run one of the folder's targets. That refreshes every target in the folder.
-- `modified`: the file was edited in the project, so handle it as in step 3.
+- `modified`, or any copy in a folder without `.plainbytes-style.json`: clear it by the rule above, then re-run its target as in step 3.
 - `missing`: the file was deleted. Re-run its target to restore it.
 
 A `tokens.avalonia.axaml` from an earlier version is never `ok`. Install the NuGet package. If the file is `modified`, move the project's own changes into another file. Then delete `tokens.avalonia.axaml`, and delete `.plainbytes-style.json` too if it lists nothing else.
 
-After refreshing, repeat steps 5 to 7 for anything the newer rules changed. Changes are listed in the plugin's CHANGELOG.md.
-
-## Hard rules
-
-- The indigo-to-magenta gradient appears only inside the logo image.
-- Use `magenta` for at most one element per screen (the "Latest" marker or the single newest item).
-- Buttons have square corners and no chamfer. Chamfers are 30 degrees and only where the component READMEs place them.
-- No shadows, and no motion beyond colour transitions under 150ms.
-- Light and dark follow the system setting. Never add a toggle.
+After updating, read the guide again and repeat steps 5 to 7 for anything that changed. The [PlainBytes.Ui changelog](https://github.com/PlainBytes/PlainBytes.Ui/blob/main/CHANGELOG.md) lists changes to the guide and the styles. The [plugin changelog](https://github.com/PlainBytes/PlainBytes.Marketplace/blob/main/plugins/plainbytes-style/CHANGELOG.md) lists changes to this skill and its scripts.

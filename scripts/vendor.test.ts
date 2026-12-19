@@ -13,7 +13,7 @@ const scripts = fileURLToPath(new URL(`../${skill}`, import.meta.url));
 const LOCK = '.plainbytes-style.json';
 const AXAML = 'tokens.avalonia.axaml';
 
-/** `run` uses a copy of only the skill's scripts, so a read from style/ or plugin.json fails. */
+/** `run` uses a copy of only the skill's scripts, so a read from anywhere else in the plugin fails. */
 async function setup(t: TestContext) {
   const context = await setupProject(t);
   const { base, env, project } = context;

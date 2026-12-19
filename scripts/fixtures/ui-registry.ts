@@ -12,10 +12,22 @@ import { promisify } from 'node:util';
 
 const NAME = '@plainbytes/ui';
 
+// The stylesheets and assets in the real package's exports, so a path that projects can't import fails here too.
+const EXPORTS = {
+  './tokens.css': './dist/tokens.css',
+  './components.css': './dist/components.css',
+  './fonts.css': './dist/fonts.css',
+  './tokens.json': './dist/tokens.json',
+  './assets/*': './assets/*',
+  './package.json': './package.json',
+};
+
 export interface UiRegistry {
   url: string;
   /** Versions whose tarball was requested, in order. */
   downloads: string[];
+  /** How often the package's metadata was requested. */
+  readonly lookups: number;
   publish(version: string, options?: PublishOptions): Promise<void>;
   /** Holds tarball responses until `count` requests are waiting, then answers only the first. */
   holdDownloads(count: number): void;
@@ -35,9 +47,16 @@ export interface PublishOptions {
 /** Writes a small @plainbytes/ui package to `folder`. */
 export async function writeUiPackage(folder: string, version: string): Promise<void> {
   const files = {
-    'package.json': `${JSON.stringify({ name: NAME, version })}\n`,
+    'package.json': `${JSON.stringify({ name: NAME, version, exports: EXPORTS })}\n`,
     'dist/tokens.css': `/* @plainbytes/ui v${version} */\n`,
     'dist/components.css': `/* @plainbytes/ui components v${version} */\n`,
+    'dist/tokens.json': '{}\n',
+    'dist/fonts.css': '/* fonts */\n',
+    'rules/README.md': '# Rules\n',
+    'rules/apps.md': '# Apps\n',
+    'components/Button/README.md': '# Button\n',
+    'components/Button/preview.html': '<button class="pb-btn">Save</button>\n',
+    'assets/marks/system-extensions.png': 'mark',
     'assets/logos/plain-bytes-logo.png': `logo v${version}`,
     'assets/logos/favicon.png': `favicon v${version}`,
   };
@@ -63,6 +82,7 @@ export async function startUiRegistry(): Promise<UiRegistry> {
   const versions: Record<string, unknown> = {};
   const downloads: string[] = [];
   let latest = '';
+  let lookups = 0;
   let holdUntil = 0;
   const held: (() => void)[] = [];
   const releaseDownloads = () => {
@@ -80,6 +100,7 @@ export async function startUiRegistry(): Promise<UiRegistry> {
     const path = decodeURIComponent(req.url ?? '');
     const version = /^\/@plainbytes\/ui\/-\/ui-(.+)\.tgz$/.exec(path)?.[1];
     if (version && tarballs.has(version)) return sendTarball(res, version);
+    if (path === `/${NAME}`) lookups++;
     if (path === `/${NAME}` && latest) {
       return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ name: NAME, 'dist-tags': { latest }, versions }));
     }
@@ -91,6 +112,9 @@ export async function startUiRegistry(): Promise<UiRegistry> {
   return {
     url,
     downloads,
+    get lookups() {
+      return lookups;
+    },
     async publish(version, { wrongIntegrity = false, publishedAs = version } = {}) {
       const tarball = await pack(version);
       const checksum = createHash('sha512').update(wrongIntegrity ? 'something else' : tarball).digest('base64');
