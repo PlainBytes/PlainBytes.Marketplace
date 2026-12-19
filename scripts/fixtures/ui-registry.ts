@@ -40,6 +40,13 @@ export async function writeUiPackage(folder: string, version: string): Promise<v
     'package.json': `${JSON.stringify({ name: NAME, version })}\n`,
     'dist/tokens.css': `/* @plainbytes/ui v${version} */\n`,
     'dist/components.css': `/* @plainbytes/ui components v${version} */\n`,
+    'dist/tokens.json': '{}\n',
+    'dist/fonts.css': '/* fonts */\n',
+    'rules/README.md': '# Rules\n',
+    'rules/apps.md': '# Apps\n',
+    'components/Button/README.md': '# Button\n',
+    'components/Button/preview.html': '<button class="pb-btn">Save</button>\n',
+    'assets/marks/system-extensions.png': 'mark',
     'assets/logos/plain-bytes-logo.png': `logo v${version}`,
     'assets/logos/favicon.png': `favicon v${version}`,
   };
