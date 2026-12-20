@@ -160,3 +160,15 @@ test('both skills carry the same rule for a missing shared component', async () 
   assert.ok(apply.includes('gh issue create -R PlainBytes/PlainBytes.Ui'));
   assert.match(apply, /only when the person asks/);
 });
+
+test('the Avalonia review reads the package README and asks for the rendered look', async () => {
+  const text = await readFile(join(skills, 'style-review/references/avalonia.md'), 'utf8');
+  assert.ok(text.includes('PlainBytesTheme'));
+  assert.ok(text.includes('plainbytes.ui.avalonia/<version>/README.md'));
+  assert.match(text, /rendered look/);
+  assert.match(text, /screenshots/);
+  assert.match(text, /12\.2\.1/);
+  assert.doesNotMatch(text, /--target avalonia/);
+  const skill = await readFile(join(skills, 'style-review/SKILL.md'), 'utf8');
+  assert.ok(skill.includes('references/avalonia.md'));
+});
