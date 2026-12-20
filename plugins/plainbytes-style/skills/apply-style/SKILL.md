@@ -46,7 +46,7 @@ A project **installs the package** when it is a web project built with a bundler
 2. **Find the existing styling.** Note any design system already in use (Tailwind config, Fluent UI or MUI theme, Bootstrap, a CSS variables file, XAML resource dictionaries). Map the PlainBytes tokens into that system instead of adding a second palette next to it.
 3. **Add the style files.** Pick the way for each target:
    - **Web, built with a bundler or framework:** install the package. See [web](references/web.md), also when the project still has copies.
-   - **Avalonia:** run `dotnet add package PlainBytes.Ui.Avalonia` in the app project. It copies nothing.
+   - **Avalonia:** install the package `PlainBytes.Ui.Avalonia`, after checking for Avalonia 12.2.1 or later. See [avalonia](references/avalonia.md#install). It copies nothing, and replaces any vendored tokens.
    - **Blazor, plain HTML without a bundler, and logos in any project:** copy the files, once per target, into a folder that the project's build already serves:
      ```sh
      node <this skill folder>/scripts/vendor.mjs --target web --dest <project>/css/plainbytes
@@ -56,15 +56,15 @@ A project **installs the package** when it is a web project built with a bundler
      The script uses the version of `@plainbytes/ui` that the project installs. If the project doesn't use the package, it takes the latest from npm, or the newest version it downloaded before when npm can't be reached. It stops rather than replace newer files with an older downloaded version, so run it again when npm can be reached.
 
      If the script refuses, clear each file it lists by the rule above, then re-run, with `--force` if one is still in place. If a listed file was never a copy, use another folder.
-4. **Wire the files in.** Load order is fonts, tokens, components, then the app's own styles. The target reference says exactly how for each stack. In Avalonia, add `<pb:PlainBytesTheme />` after `<FluentTheme />` in the app's styles instead.
-5. **Map the components.** Replace ad-hoc buttons, version labels, code blocks, cards and headers with the `pb-*` markup from each component's preview, used as its README says. Replace hard-coded colours, radii and shadows with the tokens that the rules give for that element. Delete what the rules forbid. Also delete theme toggles, because light and dark follow the system.
+4. **Wire the files in.** Load order is fonts, tokens, components, then the app's own styles. The target reference says exactly how for each stack. In Avalonia, add `<pb:PlainBytesTheme />` right after `<FluentTheme />` in the app's styles instead, and read the package README as [avalonia](references/avalonia.md#install) says.
+5. **Map the components.** Replace ad-hoc buttons, version labels, code blocks, cards and headers with the `pb-*` markup from each component's preview, used as its README says. Replace hard-coded colours, radii and shadows with the tokens that the rules give for that element. Delete what the rules forbid. Also delete theme toggles, because light and dark follow the system. In Avalonia, use the package's classes instead of the `pb-*` markup, as [avalonia](references/avalonia.md#replace-hand-written-styles) says.
 6. **Fix the copy.** Follow the Voice section of the rules and [readme and docs](references/readme-docs.md), in UI strings too.
 7. **Verify.**
    - Run the project's build and tests.
    - In a project that installs the package, search its files for `fonts.googleapis.com` and copied stylesheets, and replace any as [web](references/web.md#replace-copied-files-with-the-package) says.
    - Run `node <this skill folder>/scripts/vendor.mjs --check --dest <dir>` for each vendored folder. Every file must read `ok`, otherwise it exits 1. The check asks npm for the latest version. Offline it still finds `modified` and `missing` files, but says it could not check for a newer version. Pass that on to the user, because the files may be outdated.
    - Run the `style-review` skill, if it is installed, over the changed files and fix what it reports.
-   - When you can view the UI, check light and dark, 390px and 1280px widths, and a visible focus ring.
+   - When you can view the UI, check light and dark, 390px and 1280px widths, and a visible focus ring. For Avalonia, see [avalonia](references/avalonia.md#verify).
 
 ## Elements the guide has no component for
 
@@ -73,6 +73,8 @@ Check the component list first: tables, inputs, dialogs and empty states have on
 - Nav links: mark the current one with `aria-current="page"`, which the component styles rely on.
 - Header wordmark: on a product's own site, the SiteHeader shows the product's name next to its mark. Only PlainBytes's own sites say "PlainBytes". Use the PlainBytes mark only when the product has no mark of its own.
 - Framework chrome (reconnect dialogs, error bars, loading states, validation messages): restyle it as the Dialog, MessageBar or Field component. Say the status in words ("Reconnecting"). An app may show the package's Spinner beside them; replace every other spinner or pulsing animation.
+
+**A control or pattern with no shared component:** when the app hand-writes one that the style package (`@plainbytes/ui` or `PlainBytes.Ui.Avalonia`) has no component for, `apply-style` builds it from tokens in the app and `style-review` reports it. Then draft an issue for `PlainBytes/PlainBytes.Ui` for the person, with a sentence-case title, what it is for, where the app uses it, and that it needs a web and an Avalonia side. Show the command, `gh issue create -R PlainBytes/PlainBytes.Ui --title "<title>" --body-file <file>`, and file it only when the person asks. Never present a local copy as shared.
 
 ## Don't invent content
 
@@ -90,6 +92,6 @@ Restyle what the project already says. Never add placeholder install commands, v
 - `modified`, or any copy in a folder without `.plainbytes-style.json`: clear it by the rule above, then re-run its target as in step 3.
 - `missing`: the file was deleted. Re-run its target to restore it.
 
-A `tokens.avalonia.axaml` from an earlier version is never `ok`. Install the NuGet package. If the file is `modified`, move the project's own changes into another file. Then delete `tokens.avalonia.axaml`, and delete `.plainbytes-style.json` too if it lists nothing else.
+A `tokens.avalonia.axaml` from an earlier version is never `ok`. Install the NuGet package and replace the file as [avalonia](references/avalonia.md#replace-vendored-tokens) says. A project that has the package updates it by running `dotnet add package PlainBytes.Ui.Avalonia` again.
 
 After updating, read the guide again and repeat steps 5 to 7 for anything that changed. The [PlainBytes.Ui changelog](https://github.com/PlainBytes/PlainBytes.Ui/blob/main/CHANGELOG.md) lists changes to the guide and the styles. The [plugin changelog](https://github.com/PlainBytes/PlainBytes.Marketplace/blob/main/plugins/plainbytes-style/CHANGELOG.md) lists changes to this skill and its scripts.
