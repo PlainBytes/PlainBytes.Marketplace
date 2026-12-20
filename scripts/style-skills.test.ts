@@ -140,3 +140,15 @@ test('no shipped skill file, README.md or AGENTS.md names a version of @plainbyt
   }
   assert.deepEqual(found, []);
 });
+
+test('the Avalonia reference installs the package and wires the theme', async () => {
+  const text = await readFile(join(skills, 'apply-style/references/avalonia.md'), 'utf8');
+  assert.match(text, /dotnet add package PlainBytes\.Ui\.Avalonia(?![\w. -])/);
+  assert.ok(text.includes('<pb:PlainBytesTheme />'));
+  assert.ok(text.includes('xmlns:pb="using:PlainBytes.Ui"'));
+  assert.ok(text.includes('12.2.1 or later'));
+  assert.doesNotMatch(text, /--target avalonia/);
+  const skill = await readFile(join(skills, 'apply-style/SKILL.md'), 'utf8');
+  assert.doesNotMatch(skill, /--target avalonia/);
+  assert.ok(skill.includes('references/avalonia.md'));
+});

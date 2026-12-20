@@ -1,44 +1,53 @@
 # Avalonia
 
-Vendor with `--target avalonia` into `Styles/` (or the app's existing styles folder). The file is a `ResourceDictionary` with:
+An Avalonia app gets the style from the NuGet package `PlainBytes.Ui.Avalonia`: the tokens, the fonts and the look of the controls. Nothing is copied into the project, and `vendor.mjs` has no Avalonia target. Components are classes on stock controls, such as `Classes="primary"` on a `Button`.
 
-- `ThemeDictionaries` `Light` and `Dark`. Each holds a `Color` and a `<Name>Brush` per colour token (`Surface`, `SurfaceBrush`, `Ink`, `InkBrush`, `Indigo`, `IndigoBrush` and so on).
-- Shared `x:Double` values: `Space1` to `Space24`, `ChamferS`, `ChamferM`, `ChamferL`, `AngleEdge`, `Slope`, `Hairline`, `FocusWidth`. `CornerRadius` values `Radius0` and `Radius1`.
-- `FontSans` and `FontMono`, plus for each type style (`Display`, `Title`, `Heading`, `Subheading`, `Body`, `BodySmall`, `Label`, `Code`, `Version`) the values `Type<Style>Size`, `LineHeight` and `LetterSpacing` (all in px) and a `Type<Style>Weight`.
+Read the package's README for every class, key and control. It is the authority, and it changes with the package. Read it each time, and never copy it into the project or this skill.
 
-## Wiring
+## Install
 
-1. Make the file an Avalonia resource. Add `<AvaloniaResource Include="Styles\**" />` to the csproj unless an `Assets\**`-style glob already covers it.
-2. In `App.axaml`:
+1. Find the Avalonia version in the app's csproj. If it is below 12.2.1, stop before changing anything. Say that the package needs Avalonia 12.2.1 or later, and offer the upgrade as its own change. Go on only when the person agrees and it is done.
+2. In the app project's folder, run `dotnet add package PlainBytes.Ui.Avalonia`. Give it no version: the command picks the latest, and it also updates a copy that is already there.
+3. In `App.axaml`, add the namespace `xmlns:pb="using:PlainBytes.Ui"` to the `Application` element, and `<pb:PlainBytesTheme />` right after `<FluentTheme />`:
    ```xml
-   <Application ... RequestedThemeVariant="Default">
-     <Application.Resources>
-       <ResourceDictionary>
-         <ResourceDictionary.MergedDictionaries>
-           <ResourceInclude Source="avares://<AssemblyName>/Styles/tokens.avalonia.axaml" />
-         </ResourceDictionary.MergedDictionaries>
-       </ResourceDictionary>
-     </Application.Resources>
-     <Application.Styles>
-       <FluentTheme />
-     </Application.Styles>
-   </Application>
+   <Application.Styles>
+     <FluentTheme />
+     <pb:PlainBytesTheme />
+   </Application.Styles>
    ```
-   `RequestedThemeVariant="Default"` follows the OS. Don't add a theme switch.
-3. Use `{DynamicResource IndigoBrush}` and the other brushes so they follow the theme. Use `{StaticResource Space4}` and the other shared values for sizes.
+   The app's own styles come after both. Leave `RequestedThemeVariant` at `Default` or unset, so light and dark follow the system. Don't add a theme switch.
+4. Restore, with `dotnet restore` or a build. Then read the package README:
+   - In `obj/project.assets.json`, take a path from `packageFolders` and the version under `libraries` for `PlainBytes.Ui.Avalonia`.
+   - Read `<packageFolder>/plainbytes.ui.avalonia/<version>/README.md`. Package folder names are lower case.
+5. Read `<ui>/rules/README.md` and `<ui>/rules/apps.md`, because an Avalonia app is an app, and the second wins where they differ. Then read the Avalonia section of each component README in `<ui>/components/` that has one, for the components you touch. Not every component README has one, and the package README is the authority where the two differ.
 
-## Fonts
+## Replace vendored tokens
 
-`FontSans` is `Archivo, Helvetica Neue, Arial`, which resolves only when Archivo is installed. To ship it, download Archivo and JetBrains Mono from Google Fonts (both OFL) into `Assets/Fonts/`. Then override the two keys in `App.axaml` after the merged dictionary: `<FontFamily x:Key="FontSans">avares://<AssemblyName>/Assets/Fonts#Archivo</FontFamily>`. Never edit the vendored file.
+This applies when the app has a `tokens.avalonia.axaml` copied by an earlier version of this skill. Every key it holds also exists in the package, so `{DynamicResource IndigoBrush}` and `{StaticResource Radius0}` keep resolving once the file is gone. While the `ResourceInclude` stays, the old values win over the theme's, so the old look stays. Do these in order:
 
-## Controls
+1. Run `node <this skill folder>/scripts/vendor.mjs --check --dest <the folder of the file>`. It prints `outdated` for an untouched copy, and `modified` for one that was edited. It exits 1 either way.
+2. If it is `modified`, or the folder has no `.plainbytes-style.json`, don't delete it yet. Find the edits, as [web](web.md#find-the-edits-in-a-copy) says for a stylesheet, and move them into the app's own resource file, after the theme. Keep only the keys that still differ from the package's.
+3. Remove the `ResourceInclude` of `tokens.avalonia.axaml` from `App.axaml`, and the `ResourceDictionary` around it if nothing else is in it.
+4. Delete `tokens.avalonia.axaml`. Delete `.plainbytes-style.json` too if it lists nothing else.
+5. Remove `<AvaloniaResource Include="Styles\**" />` from the csproj only when nothing else is in that folder or uses that glob.
+6. Remove the `FontSans` and `FontMono` overrides in `App.axaml`, and the Archivo and JetBrains Mono files that the app downloaded. The package ships both fonts, as `FontSans` and `FontMono`. Check that nothing else in the app points at the deleted files.
 
-Add app-level styles that map the guide onto Fluent controls:
+## Replace hand-written styles
 
-- `Button`: `CornerRadius="{StaticResource Radius0}"`, background `IndigoBrush`, foreground `OnIndigoBrush` for the primary class. Use `SurfaceSunkenBrush` with a `LineStrongBrush` 1px border for secondary.
-- Remove `BoxShadow` and any `DropShadowEffect`.
-- Text: set `FontSize`, `LineHeight`, `LetterSpacing` and `FontWeight` from the `Type*` values. Headings use `InkBrush`, and secondary text uses `InkMutedBrush`.
-- Chamfered surfaces (cards, code blocks): use a `Path` or `Border` clip with a polygon. The horizontal cut is `ChamferM` and the vertical cut is `ChamferM` times `Slope`.
-- Focus: a 2px `IndigoBrush` focus adorner.
+Compare the app's own `Styles` and `ControlThemes` with the "What it sets" section of the package README. For a control it lists, delete the app's style, or cut it down to what the package doesn't do, and use the classes the README names. For example a hand-made primary button style becomes `Classes="primary"`. Take class names only from the README. If the README has no class for what the app needs, leave the control with the theme's look and don't invent a class.
 
-Build with `dotnet build` to confirm the dictionary compiles.
+Replace what the app writes by hand:
+
+- Hard-coded colours, corner radii, font sizes, families and thicknesses become `DynamicResource` tokens, in the form the README's "Tokens in your own XAML" shows. Use `DynamicResource` for brushes so they follow the theme variant, not `StaticResource`.
+- Compare each hex colour with the colours in `<ui>/dist/tokens.css`, and use the token with the matching role.
+- Remove `BoxShadow` and `DropShadowEffect`, except on surfaces that float.
+- Replace hand-built labels with hints, spinners, statuses, tags, message bars and empty states by the package's version of each, as the README shows it.
+- Delete a theme toggle, and a fixed `RequestedThemeVariant`.
+
+A control or pattern that the package has no component for stays in the app, built from tokens. See "Elements the guide has no component for" in `SKILL.md`.
+
+## Verify
+
+- Run `dotnet build`. Fix every error and warning that your change caused.
+- Run `node <this skill folder>/scripts/vendor.mjs --check --dest <folder>` for any `.plainbytes-style.json` that is left. It should find none for Avalonia.
+- Look at the app rendered, in light and dark, at a narrow and a wide window. If you can't run the app, say so, and ask the person for screenshots. Check the fonts, the chamfered corners, the focus ring and the spinners.
