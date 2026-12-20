@@ -101,26 +101,33 @@ test('the repo holds no copy of the style guide', () => {
   assert.ok(!existsSync(join(root, 'plugins/plainbytes-style/style')), 'the style guide lives in PlainBytes.Ui');
 });
 
-/** A version tied to the package name: a pin, a number with a dot right after the name, or "0.3 of" before it. */
+/** A version tied to a package name: a pin, a number with a dot right after the name, or "0.3 of" before it. */
 const UI_VERSION = new RegExp([
   String.raw`@plainbytes/ui@[\^~<>=\s]*v?\d`,
   String.raw`@plainbytes/ui["'\x60]?[\s:("'\x60]*(?:version\s+)?[\^~<>=\s]*v?\d+\.\d`,
   String.raw`\d\.\d[\w.-]* of ["'\x60]?@plainbytes/ui`,
+  String.raw`PlainBytes\.Ui\.Avalonia\b[^\n]*(?:--version|\bVersion=)["'\s]*[\^~<>=]*v?\d`,
+  String.raw`PlainBytes\.Ui\.Avalonia["'\x60]?[\s:("'\x60@/]*(?:version\s+)?[\^~<>=\s]*v?\d+\.\d`,
+  String.raw`\d\.\d[\w.-]* of ["'\x60]?PlainBytes\.Ui\.Avalonia`,
 ].join('|'), 'i');
 
-test('a version of @plainbytes/ui is told apart from other numbers', () => {
+test('a version of @plainbytes/ui or PlainBytes.Ui.Avalonia is told apart from other numbers', () => {
   for (const line of [
     'npm install @plainbytes/ui@1', '@plainbytes/ui@^1.2', '"@plainbytes/ui": ">= 0.3"', '"@plainbytes/ui": "0.3.0"',
     '`@plainbytes/ui` 0.3.0', '@plainbytes/ui v0.3.0', '`@plainbytes/ui` (0.3)', 'Use `@plainbytes/ui` version 0.3.', 'Use version 0.3 of `@plainbytes/ui`.',
+    'dotnet add package PlainBytes.Ui.Avalonia --version 0.4.0', '<PackageReference Include="PlainBytes.Ui.Avalonia" Version="0.4.0" />',
+    'PlainBytes.Ui.Avalonia 0.4.0', '`PlainBytes.Ui.Avalonia` (0.4)', 'Use version 0.4 of `PlainBytes.Ui.Avalonia`.',
   ]) assert.match(line, UI_VERSION);
   for (const line of [
     'npm install @plainbytes/ui@latest', '@plainbytes/ui v<version>', 'The site imports `@plainbytes/ui` (3 stylesheets).',
     '1. Install `@plainbytes/ui`. 2. Import the stylesheets.', 'Installing `@plainbytes/ui` needs Node 24.0.0 or later.',
     'Copies from plainbytes-style 0.1.0 move to `@plainbytes/ui`.',
+    'dotnet add package PlainBytes.Ui.Avalonia', 'Avalonia 12.2.1 or later', 'Add `PlainBytes.Ui.Avalonia` to the app, with Avalonia 12.2.1 or later.',
+    '<PackageReference Include="PlainBytes.Ui.Avalonia" />',
   ]) assert.doesNotMatch(line, UI_VERSION);
 });
 
-test('no shipped skill file, README.md or AGENTS.md names a version of @plainbytes/ui', async () => {
+test('no shipped skill file, README.md or AGENTS.md names a version of @plainbytes/ui or PlainBytes.Ui.Avalonia', async () => {
   const shipped = (await readdir(join(root, 'plugins'), { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
     .map((entry) => relative(root, join(entry.parentPath, entry.name)))
