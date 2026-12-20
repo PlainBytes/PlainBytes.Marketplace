@@ -28,7 +28,7 @@ The package README lists every class, key and control the package sets, and it i
 **Hard-coded values**
 - Hex colours and named colours in XAML. Compare them with both themes in `<ui>/dist/tokens.css`, as for CSS: a match is reported with the token and its brush, such as `{DynamicResource IndigoBrush}`, and a miss is off-palette.
 - A numeric `CornerRadius`, `FontSize`, `FontFamily` or `FontWeight`, where the README's "Tokens in your own XAML" gives a token.
-- A `Thickness` literal for padding, margin or `Spacing` where a `Space` token exists, and a literal `1` for a border where `HairlineThickness` exists.
+- A number for `Spacing` where a `Space` token exists, a `Thickness` for a border where `HairlineThickness` exists, and a `Padding` or `Margin` literal that is only left and right, where a `Space<N>Inset` token exists. An inset token is left and right only, so a `Padding` or `Margin` with a top or bottom is a note that no token fits, not a finding.
 - `BoxShadow` or `DropShadowEffect` outside a surface that floats.
 - `StaticResource` for a brush or colour. It doesn't follow the theme variant, so it should be `DynamicResource`.
 - A fixed `RequestedThemeVariant`, or a theme toggle. Light and dark follow the system.

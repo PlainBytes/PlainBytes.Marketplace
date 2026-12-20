@@ -38,7 +38,7 @@ Compare the app's own `Styles` and `ControlThemes` with the "What it sets" secti
 
 Replace what the app writes by hand:
 
-- Hard-coded colours, corner radii, font sizes, families and thicknesses become `DynamicResource` tokens, in the form the README's "Tokens in your own XAML" shows. Use `DynamicResource` for brushes so they follow the theme variant, not `StaticResource`.
+- Hard-coded colours, corner radii, font sizes, families, `Spacing` and border thicknesses become `DynamicResource` tokens, in the form the README's "Tokens in your own XAML" shows. A `Space<N>Inset` token is left and right only, so keep a literal `Padding` or `Margin` that has a top or bottom. Use `DynamicResource` for brushes so they follow the theme variant, not `StaticResource`.
 - Compare each hex colour with the colours in `<ui>/dist/tokens.css`, and use the token with the matching role.
 - Remove `BoxShadow` and `DropShadowEffect`, except on surfaces that float.
 - Replace hand-built labels with hints, spinners, statuses, tags, message bars and empty states by the package's version of each, as the README shows it.
