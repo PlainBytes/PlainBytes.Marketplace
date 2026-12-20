@@ -2,7 +2,7 @@
 
 Agent skills that apply PlainBytes standards to a project: the style guide, the PlainBytes site, docs and release notes, repo and CI setup, and the development workflow. One set of skills installs in Claude Code, GitHub Copilot CLI and OpenCode.
 
-This repo is also the **source of truth for the PlainBytes style guide** ([rules](plugins/plainbytes-style/style/rules.md), [tokens](plugins/plainbytes-style/style/tokens.json), [components](plugins/plainbytes-style/style/components/)). The site and the style guide artifact consume it.
+The style guide itself lives in [PlainBytes.Ui](https://github.com/PlainBytes/PlainBytes.Ui): the [rules](https://github.com/PlainBytes/PlainBytes.Ui/blob/main/rules/README.md), the tokens and the [components](https://github.com/PlainBytes/PlainBytes.Ui/tree/main/components). The style skills read it from the npm package `@plainbytes/ui`.
 
 ## Plugins
 
@@ -55,7 +55,7 @@ OpenCode support is tested against the plugin interface that OpenCode 1.x and 2.
 
 ## Using the style guide in a project
 
-Ask the agent to apply the PlainBytes style. The `apply-style` skill copies the generated style files into the project with `vendor.mjs` and records their hashes in `.plainbytes-style.json`. To see whether a project is behind or has edited the files:
+Ask the agent to apply the PlainBytes style. The style files come from the npm package `@plainbytes/ui`. The `apply-style` skill installs it in web projects built with a bundler or framework. For Blazor, plain HTML and logos it copies the files with `vendor.mjs` and records their hashes in `.plainbytes-style.json`. Avalonia apps use the NuGet package `PlainBytes.Ui.Avalonia`. To see whether copied files are behind or edited:
 
 ```sh
 node <plugin>/skills/apply-style/scripts/vendor.mjs --check --dest <folder with .plainbytes-style.json>
@@ -63,11 +63,9 @@ node <plugin>/skills/apply-style/scripts/vendor.mjs --check --dest <folder with 
 
 ## Changing the style guide
 
-1. Edit `plugins/plainbytes-style/style/tokens.json`, `rules.md` or `components/bundle.css`.
-2. Bump `version` in `plugins/plainbytes-style/plugin.yml` and add a section to its `CHANGELOG.md`.
-3. Run `npm run generate` (writes `tokens.css`, `components.css` and the Avalonia tokens), then `npm test`.
-4. Merge. The release workflow tags `plainbytes-style@<version>`. Projects pick up the change with `apply-style`, and `vendor.mjs --check` reports them as `outdated` until they do.
-5. Re-vendor into PlainBytes.github.io and refresh the style guide artifact.
+The guide is maintained in [PlainBytes.Ui](https://github.com/PlainBytes/PlainBytes.Ui), so change the tokens, rules and components there. Its [AGENTS.md](https://github.com/PlainBytes/PlainBytes.Ui/blob/main/AGENTS.md) has the steps. Nothing changes in this repo: the skills read the guide from the version a project installs, or from the latest release.
+
+Projects fall behind when PlainBytes.Ui publishes a release. They pick it up by updating the package, or with `apply-style` when they hold copied files. `vendor.mjs --check` reports those copies as `outdated` until then.
 
 ## Adding a skill or plugin
 
@@ -82,7 +80,7 @@ Needs Node 24 or later.
 ```sh
 npm ci
 npm test                 # unit tests; some compare against ../PlainBytes.Site when it is checked out
-npm run generate         # rewrite generated manifests and style outputs
+npm run generate         # rewrite the manifests and the style-review scripts
 npm run generate:check   # fail if they are stale (CI)
 npm run validate         # skills, links and copy rules
 npm run typecheck

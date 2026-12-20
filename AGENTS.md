@@ -1,12 +1,11 @@
 # Working in PlainBytes.Marketplace
 
-This repo publishes PlainBytes plugins (agent skills) for Claude Code, GitHub Copilot CLI and OpenCode, and holds the canonical PlainBytes style guide.
+This repo publishes PlainBytes plugins (agent skills) for Claude Code, GitHub Copilot CLI and OpenCode. The style guide lives in [PlainBytes.Ui](https://github.com/PlainBytes/PlainBytes.Ui), and the style skills read it from the npm package `@plainbytes/ui`.
 
 ## Layout
 
 - `marketplace.yml` and `plugins/<plugin>/plugin.yml` are the hand-written sources for every manifest.
 - `plugins/<plugin>/skills/<skill>/SKILL.md` holds the skills, with `references/`, `scripts/` and `assets/` beside them.
-- `plugins/plainbytes-style/style/` is the style guide: `rules.md`, `tokens.json`, `components/` and `assets/`.
 - `scripts/` holds the generator, the validator and their tests (Node 24, TypeScript run directly by node).
 - `docs/harness-formats.md` records what each harness expects, with sources.
 
@@ -16,7 +15,7 @@ This repo publishes PlainBytes plugins (agent skills) for Claude Code, GitHub Co
 
 - `.claude-plugin/marketplace.json`
 - `plugins/*/.claude-plugin/plugin.json`, `plugins/*/package.json`, `plugins/*/index.js`
-- `plugins/plainbytes-style/style/{tokens.css,components.css,tokens.avalonia.axaml}`
+- `plugins/plainbytes-style/skills/style-review/scripts/{ui,vendor}.mjs`, copied from `apply-style/scripts/`
 
 ## Before every commit
 
@@ -26,7 +25,7 @@ npm test && npm run generate && npm run validate && npm run typecheck
 
 ## Rules
 
-- **Versions:** any change to a plugin's skills, assets or style files bumps that plugin's `version` in `plugin.yml` and adds a `## <version>` section to its `CHANGELOG.md`. Merging to main then tags `<plugin>@<version>` and publishes a release. Use semver. For the style guide, a changed token value or rule is a minor bump, and a removed token or renamed class is a major bump.
+- **Versions:** any change to a plugin's skills or assets bumps that plugin's `version` in `plugin.yml` and adds a `## <version>` section to its `CHANGELOG.md`. Merging to main then tags `<plugin>@<version>` and publishes a release. Use semver.
 - **Skills:** follow the Agent Skills format. `name` equals the folder name and is unique across all plugins. The `description` says what the skill does and when to use it. Keep SKILL.md under 500 lines and move detail into `references/`. Reference files relative to the SKILL.md, never through harness-specific variables or tool names.
 - **Scripts in skills:** use Node built-ins only, run them with `node <path>`, and locate their own files from `import.meta.url`.
 - **Copy:** sentence case, no emoji, no exclamation marks. Write dates as `26 Nov 2026` and versions exactly as tagged. The validator checks the skills.

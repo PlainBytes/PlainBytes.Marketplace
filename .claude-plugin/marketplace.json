@@ -10,8 +10,8 @@
     {
       "name": "plainbytes-style",
       "source": "./plugins/plainbytes-style",
-      "description": "The PlainBytes style guide and skills that apply it to web, .NET and docs.",
-      "version": "0.1.0",
+      "description": "Skills that apply the PlainBytes style guide to web, .NET and docs, and review against it.",
+      "version": "1.0.0",
       "author": {
         "name": "PlainBytes",
         "url": "https://github.com/PlainBytes"

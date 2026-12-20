@@ -1,1 +1,0 @@
-The PlainBytes mark: a hexagon outline holding two stacked rhombi, filled with the `logo-indigo` → `logo-magenta` gradient (top-left to bottom-right) on transparent. 400×400 PNG, the only source available. Header 30px, cards 40px, clear space half its width. Place it on `surface` only.
