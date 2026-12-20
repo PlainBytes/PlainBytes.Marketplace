@@ -44,7 +44,7 @@ Replace what the app writes by hand:
 - Replace hand-built labels with hints, spinners, statuses, tags, message bars and empty states by the package's version of each, as the README shows it.
 - Delete a theme toggle, and a fixed `RequestedThemeVariant`.
 
-A control or pattern that the package has no component for stays in the app, built from tokens. See "Elements the guide has no component for" in `SKILL.md`.
+A control or pattern that the package has no component for, such as a breadcrumb bar, stays in the app, built from tokens with `DynamicResource`. Then suggest it as an issue on PlainBytes.Ui, as "Elements the guide has no component for" in `SKILL.md` says. Don't copy a package control's style into the app to get it.
 
 ## Verify
 

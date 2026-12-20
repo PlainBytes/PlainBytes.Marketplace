@@ -57,6 +57,8 @@ path/to/file.css:42  pill corners on .tag (border-radius: 999px)  use var(--radi
 
 End with a count per rule. If nothing is found, say which files were reviewed and that they pass.
 
+**A control or pattern with no shared component:** when the app hand-writes one that the style package (`@plainbytes/ui` or `PlainBytes.Ui.Avalonia`) has no component for, `apply-style` builds it from tokens in the app and `style-review` reports it. Then draft an issue for `PlainBytes/PlainBytes.Ui` for the person, with a sentence-case title, what it is for, where the app uses it, and that it needs a web and an Avalonia side. Show the command, `gh issue create -R PlainBytes/PlainBytes.Ui --title "<title>" --body-file <file>`, and file it only when the person asks. Never present a local copy as shared.
+
 Then say which `version` of the guide you used, and add a note when one of these holds. Notes don't count as violations.
 
 - `source` is `cache`: npm could not be reached, so the guide may be old.

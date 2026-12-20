@@ -74,6 +74,8 @@ Check the component list first: tables, inputs, dialogs and empty states have on
 - Header wordmark: on a product's own site, the SiteHeader shows the product's name next to its mark. Only PlainBytes's own sites say "PlainBytes". Use the PlainBytes mark only when the product has no mark of its own.
 - Framework chrome (reconnect dialogs, error bars, loading states, validation messages): restyle it as the Dialog, MessageBar or Field component. Say the status in words ("Reconnecting"). An app may show the package's Spinner beside them; replace every other spinner or pulsing animation.
 
+**A control or pattern with no shared component:** when the app hand-writes one that the style package (`@plainbytes/ui` or `PlainBytes.Ui.Avalonia`) has no component for, `apply-style` builds it from tokens in the app and `style-review` reports it. Then draft an issue for `PlainBytes/PlainBytes.Ui` for the person, with a sentence-case title, what it is for, where the app uses it, and that it needs a web and an Avalonia side. Show the command, `gh issue create -R PlainBytes/PlainBytes.Ui --title "<title>" --body-file <file>`, and file it only when the person asks. Never present a local copy as shared.
+
 ## Don't invent content
 
 Restyle what the project already says. Never add placeholder install commands, version numbers, dates, stats or marks to fill a component. If a component needs data the project doesn't have, leave the component out.

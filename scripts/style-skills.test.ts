@@ -152,3 +152,11 @@ test('the Avalonia reference installs the package and wires the theme', async ()
   assert.doesNotMatch(skill, /--target avalonia/);
   assert.ok(skill.includes('references/avalonia.md'));
 });
+
+test('both skills carry the same rule for a missing shared component', async () => {
+  const [apply, review] = await Promise.all(names.map(async (name) => /^\*\*A control or pattern with no shared component:\*\*.*$/m.exec(await readMarkdown(join(skills, name)))?.[0]));
+  assert.ok(apply);
+  assert.equal(apply, review);
+  assert.ok(apply.includes('gh issue create -R PlainBytes/PlainBytes.Ui'));
+  assert.match(apply, /only when the person asks/);
+});
