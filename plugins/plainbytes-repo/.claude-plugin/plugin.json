@@ -1,6 +1,6 @@
 {
   "name": "plainbytes-repo",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Repo scaffolding and CI, release and publish workflows for PlainBytes projects.",
   "author": {
     "name": "PlainBytes",

@@ -5,10 +5,12 @@
 //   node check-conventions.mjs --title <text>       pull request title
 //   node check-conventions.mjs --branch <name>      branch name
 //   node check-conventions.mjs --labels <a,b,...>   pull request labels
+//   node check-conventions.mjs --body <text>        pull request description, session links only
 //   node check-conventions.mjs --author <login>     skip every check for a bot
 //
-// In CI, pass event data through env: CONVENTIONS_TITLE, CONVENTIONS_BRANCH,
-// CONVENTIONS_LABELS and CONVENTIONS_AUTHOR stand in for the flags.
+// In CI, pass event data through env: CONVENTIONS_TITLE, CONVENTIONS_BODY,
+// CONVENTIONS_BRANCH, CONVENTIONS_LABELS and CONVENTIONS_AUTHOR stand in for
+// the flags.
 
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -23,6 +25,10 @@ const TAG = /^\[[^\]]*\]/;
 const PAST_TENSE = /^\p{Lu}\p{Ll}+ed\b/u;
 const PAST_OK = new Set(['Embed', 'Feed', 'Seed', 'Shed', 'Speed', 'Need', 'Proceed', 'Exceed', 'Succeed']);
 const VAGUE = /^(wip|update|updates|fix|fixes|changes|stuff|misc|tmp|temp|test)\.?$/i;
+
+const SESSION_URL = /claude\.ai\/code\/session_[a-z0-9]/i;
+const SESSION_TRAILER = /^\s*Claude-Session:/im;
+const SCISSORS = /^# -+ >8 -+$/m;
 
 export function isBot(login) {
   return typeof login === 'string' && login.endsWith('[bot]');
@@ -45,13 +51,22 @@ export function checkSubject(subject) {
   return p;
 }
 
+/** Problems with a link to a Claude session in a commit message, title or description. */
+export function checkSessionLinks(text) {
+  return SESSION_URL.test(text) || SESSION_TRAILER.test(text)
+    ? ['remove the session link (a claude.ai/code/session_ URL or Claude-Session: trailer); agent sessions are private']
+    : [];
+}
+
 /** Problems with a full commit message, as git writes it to the commit-msg file. */
 export function checkMessage(text) {
-  const lines = text.split('\n').filter((l) => !l.startsWith('#'));
+  const cut = text.search(SCISSORS);
+  const lines = (cut === -1 ? text : text.slice(0, cut)).split('\n').filter((l) => !l.startsWith('#'));
   while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
   const subject = lines[0] ?? '';
-  if (/^(Merge|Revert) /.test(subject) || /^(fixup|squash|amend)! /.test(subject)) return [];
-  const p = checkSubject(subject);
+  const links = checkSessionLinks(lines.join('\n'));
+  if (/^(Merge|Revert) /.test(subject) || /^(fixup|squash|amend)! /.test(subject)) return links;
+  const p = [...checkSubject(subject), ...links];
   if (lines.length > 1 && lines[1].trim()) p.push('leave a blank line after the subject');
   return p;
 }
@@ -82,6 +97,7 @@ export function checkLabels(labels) {
 function parseArgs(argv) {
   const opts = {
     title: process.env.CONVENTIONS_TITLE,
+    body: process.env.CONVENTIONS_BODY,
     branch: process.env.CONVENTIONS_BRANCH,
     labels: process.env.CONVENTIONS_LABELS,
     author: process.env.CONVENTIONS_AUTHOR,
@@ -101,7 +117,8 @@ export function run(argv) {
   const out = [];
   const add = (what, problems) => { for (const p of problems) out.push(`${what}: ${p}`); };
   if (o.message !== undefined) add('Commit message', checkMessage(readFileSync(o.message, 'utf8')));
-  if (o.title !== undefined) add(`Pull request title "${o.title}"`, checkSubject(o.title));
+  if (o.title !== undefined) add(`Pull request title "${o.title}"`, [...checkSubject(o.title), ...checkSessionLinks(o.title)]);
+  if (o.body !== undefined) add('Pull request description', checkSessionLinks(o.body));
   if (o.branch !== undefined) add(`Branch "${o.branch}"`, checkBranch(o.branch));
   if (o.labels !== undefined) add('Labels', checkLabels(o.labels.split(',').map((l) => l.trim()).filter(Boolean)));
   return out;

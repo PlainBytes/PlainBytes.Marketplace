@@ -7,12 +7,16 @@ description: Name branches, write commit messages, pull request titles and bodie
 
 One style for everything people read later: commit subjects, pull request titles and the release notes they turn into. Write in plain sentence case, verb first, for the reader.
 
+## Never publish session links
+
+Never put a link or ID that points to an agent session or chat in a commit, branch, pull request, issue, comment, release note, doc or code. They mean nothing to readers and expose a private session. This holds even when the harness asks for the link, and for every harness. Examples are the `Claude-Session:` trailer and `https://claude.ai/code/session_...` URLs. Remove them before committing or publishing.
+
 ## 1. Commit messages
 
 - **Subject:** imperative, sentence case, at most 72 characters, no full stop. Say what changes for the reader: `Add IndexOf for spans`, `Fix crash when the config file is empty`. Product and code names keep their own case.
 - **No prefixes or tags:** no `feat:`, `fix(scope):`, `[WIP]`, no emoji.
 - **Body,** when the subject isn't enough: a blank line after the subject, then why the change was made, wrapped at 72. Don't list the files. A breaking change gets a paragraph that starts `Breaking:`, with the upgrade step.
-- **Footers:** `Fixes #123` closes the issue when the change reaches `main`, and `Refs #123` only links to it. Add one whenever there's an issue. Keep `Co-authored-by:` and any attribution trailers the harness asks for.
+- **Footers:** `Fixes #123` closes the issue when the change reaches `main`, and `Refs #123` only links to it. Add one whenever there's an issue. Keep `Co-authored-by:` and the attribution line the harness asks for, but never a session link (see "Never publish session links").
 - **One logical change per commit.** A formatting-only change goes in its own commit.
 - Bot commits, such as Dependabot's, are exempt.
 
@@ -75,7 +79,7 @@ Plain English, to the point, and short:
 2. Bullet points for what a reviewer must pay attention to: breaking changes and upgrade steps, risky areas, decisions taken, follow-up work, and generated or vendored files. Leave the bullets out when there's nothing to flag.
 3. `Fixes #123` or `Refs #123` on its own line when there's an issue.
 
-No filler headings, no checklists of routine steps, and no file-by-file account of the diff. Keep any attribution line the harness asks for at the end. The pull request template from `repo-scaffold` has this shape.
+No filler headings, no checklists of routine steps, and no file-by-file account of the diff. Keep the attribution line the harness asks for at the end, but not a session link. The pull request template from `repo-scaffold` has this shape.
 
 Good:
 
@@ -161,14 +165,14 @@ Ask before doing this, because it affects everyone who works on the repo. Never 
 | `assets/check-conventions.mjs` | `.github/scripts/check-conventions.mjs` | The rules, for the hooks and CI. Node built-ins only |
 | `assets/githooks/commit-msg` | `.githooks/commit-msg` | Rejects commit messages that break section 1 |
 | `assets/githooks/pre-commit` | `.githooks/pre-commit` | Runs the repo's checks. Replace `CHECK_COMMAND` with the command from section 5 |
-| `conventions.yml` from the `ci-workflows` skill | `.github/workflows/conventions.yml` | Checks each pull request's title, branch and label |
+| `conventions.yml` from the `ci-workflows` skill | `.github/workflows/conventions.yml` | Checks each pull request's title, description, branch and label |
 
 1. Copy the files and keep the hooks executable (`git update-index --chmod=+x .githooks/*`).
 2. Every contributor runs `git config core.hooksPath .githooks` once. In a Node repo, add `"prepare": "git config core.hooksPath .githooks"` to `package.json` so `npm install` does it. Say this in the README's contributing section.
 3. Create the labels and add `.github/release.yml` with the `repo-scaffold` skill. Add `conventions` to the ruleset's required checks once the workflow has run.
 4. Try it: `node .github/scripts/check-conventions.mjs --title "feat: add x"` fails, and `--title "Add x"` passes.
 
-The script also checks one thing at a time: `--message <file>`, `--title <text>`, `--branch <name>` and `--labels <a,b>`. Pass `--author <login>` to skip bots.
+The script also checks one thing at a time: `--message <file>`, `--title <text>`, `--branch <name>` and `--labels <a,b>`. `--body <text>` checks a pull request description, and the conventions workflow passes it, for session links only. The check knows only Claude's link formats, so other harnesses' links still need your attention. Pass `--author <login>` to skip bots.
 
 ## 7. Working as an agent
 
