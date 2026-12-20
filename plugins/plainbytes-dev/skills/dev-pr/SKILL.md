@@ -5,7 +5,7 @@ description: Propose a pull request for the current branch with a PlainBytes tit
 
 # PlainBytes pull requests
 
-The title, body and label follow section 3 of the `git-conventions` skill in the plainbytes-repo plugin. This skill adds where their content comes from and how to watch the pull request afterwards.
+The title, body and label follow section 3 of the `git-conventions` skill in the plainbytes-repo plugin. This skill adds where their content comes from and how to watch the pull request afterwards. Keep session links out of every pull request title and body, whichever way it is drafted below, as `git-conventions` says.
 
 ## 1. Check the branch is ready
 
@@ -72,6 +72,7 @@ When a check fails, read only the failing step's log (`gh run view <run-id> --lo
 - When a comment asks for a change, make it in a new commit and reply with what changed.
 - When you disagree, reply with the reason and leave the thread for the person.
 - Leave resolving threads to the reviewer.
+- Keep session links out of replies to review comments, as `git-conventions` says.
 
 **Limits.**
 - After three failed attempts to fix the same check or comment, stop and ask the person.

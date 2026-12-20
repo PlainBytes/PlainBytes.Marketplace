@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- `dev-pr`, `dev-workflow`, `symphony` and the symphony worker brief now say to keep session links out of pull requests, review replies, issues and commits, pointing to `git-conventions` for the rule.
+
 ## 0.4.0
 
 - New `symphony` skill for large work that splits into several issues. The upfront plan covers only what the work does: work items, what each delivers, and which items need which. Each work item plans its own steps when the items it needs are merged, against the code as it is then, and builds them as `dev-workflow` steps, one commit each.

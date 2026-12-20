@@ -87,7 +87,7 @@ Decisions that apply: <the lines from Decisions that touch this work item>
 
 - Change only paths inside the claim. Never change a shared file or the state file. If you need a shared file or a path outside the claim changed, don't change it: put it under Requests and carry on as far as you can.
 - Don't make choices outside the steps and decisions above. When one is needed, stop at that point and put it under Questions, with options and the one you recommend.
-- Follow the repo's conventions and the git-conventions skill.
+- Follow the repo's conventions and the git-conventions skill, which includes leaving session links out of commits even when your harness asks for them.
 - Run only each step's verify command. The coordinator runs the full checks at merge.
 - <Step worker:> Do the step, run its verify, and leave the change uncommitted.
 - <Segment worker:> For each step in order: do it, run its verify, then commit it with a message that follows git-conventions. Stop at the first step you can't finish.

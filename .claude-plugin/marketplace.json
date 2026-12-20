@@ -52,7 +52,7 @@
       "name": "plainbytes-docs",
       "source": "./plugins/plainbytes-docs",
       "description": "READMEs, docs pages and release notes that read well on the PlainBytes site.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": {
         "name": "PlainBytes",
         "url": "https://github.com/PlainBytes"
@@ -92,7 +92,7 @@
       "name": "plainbytes-dev",
       "source": "./plugins/plainbytes-dev",
       "description": "A step-by-step development workflow, from plan to pull request, that plans with a few focused questions and uses the harness's own agents and review, plus a coordinator for large work that runs several work items in parallel.",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "author": {
         "name": "PlainBytes",
         "url": "https://github.com/PlainBytes"

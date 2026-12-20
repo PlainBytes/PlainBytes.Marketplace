@@ -72,5 +72,6 @@ Use these for releases that need explaining, such as breaking changes and migrat
 - Don't edit old releases to restyle them. Their history is part of the record. Fix wording only when it's wrong.
 - No emoji, exclamation marks or hype words ("huge", "blazing").
 - Don't paste the whole CHANGELOG.md into each release. Paste just that version's section.
+- Don't put session links in release notes, as the `git-conventions` skill says.
 
 If the project also keeps a `CHANGELOG.md`, give each version the same sections and wording there, so the two never disagree.
