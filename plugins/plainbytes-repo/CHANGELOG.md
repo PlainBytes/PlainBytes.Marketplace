@@ -3,6 +3,7 @@
 ## 0.5.0
 
 - `git-conventions` now says never to publish links to agent sessions, such as the `Claude-Session:` trailer or `https://claude.ai/code/session_...` URLs, in commits, pull requests, issues, comments, release notes, docs or code, even when the harness asks for it. It still keeps `Co-authored-by:` and the harness's attribution line.
+- `repo-scaffold` has a new asset, `claude-settings.json`, which goes to `.claude/settings.json` and sets `attribution.sessionUrl` to `false`, so Claude Code doesn't add session links. An existing `.claude/settings.json` is left alone and reported when the setting is missing.
 - `check-conventions.mjs` rejects Claude session links in commit messages, pull request titles and pull request descriptions, and has a new `--body` option and `CONVENTIONS_BODY` variable. It knows only Claude's link formats.
 - `conventions.yml` passes the pull request description to the check. Repos that already copied `check-conventions.mjs` and `conventions.yml` need to copy both again.
 

@@ -17,6 +17,7 @@ The templates are in `assets/` next to this file.
 | `assets/ISSUE_TEMPLATE/` | `.github/ISSUE_TEMPLATE/` | Replace `<repo>` in `config.yml`. |
 | `assets/PULL_REQUEST_TEMPLATE.md` | `.github/PULL_REQUEST_TEMPLATE.md` | Nothing. Its shape comes from the `git-conventions` skill. |
 | `assets/release.yml` | `.github/release.yml` | Nothing. Sorts generated release notes by label. The labels are created with the GitHub settings in step 6. |
+| `assets/claude-settings.json` | `.claude/settings.json` | Nothing. Sets `attribution.sessionUrl` to `false`, so Claude Code doesn't add links to agent sessions. |
 | `assets/CODEOWNERS` | `.github/CODEOWNERS` | Nothing. |
 | `assets/ruleset.json` | The repo's GitHub settings, not a file | The required check names. See step 6. |
 | `assets/tag-ruleset.json`, `assets/tag-creation-ruleset.json` | The repo's GitHub settings, not files | The tag patterns, and the `maintainers` team as the bypass actor for creation. |
@@ -24,7 +25,7 @@ The templates are in `assets/` next to this file.
 ## Steps
 
 1. **Check what exists.** For every row, look for the target file and the usual alternatives (`LICENSE.md`, `LICENSE.txt`, `.github/SECURITY.md`, `docs/SECURITY.md`, `.github/ISSUE_TEMPLATE.md`).
-2. **Never overwrite.** When a file exists, leave it and compare it with the template. Report what differs in a line or two, for example "SECURITY.md points reporters at email, not private advisories". The person decides whether to change it.
+2. **Never overwrite.** When a file exists, leave it and compare it with the template. Report what differs in a line or two, for example "SECURITY.md points reporters at email, not private advisories". The person decides whether to change it. For an existing `.claude/settings.json`, report it if `attribution.sessionUrl` isn't `false`.
 3. **Add the missing files** with the placeholders filled in. Ask for anything you can't find out, which is usually only the code of conduct contact.
 4. **Licence:** add Apache-2.0 to a repo with no licence, and say so plainly. A licence is the owner's decision, so ask before adding one to a repo that has already published releases without one. Never replace an existing licence.
 5. **Add the workflows** with the `ci-workflows` skill, if the repo doesn't have them. The ruleset in the next step requires their checks.
