@@ -6,7 +6,7 @@ Read the package's README for every class, key and control. It is the authority,
 
 ## Install
 
-1. Find the Avalonia version in the app's csproj. If it is below 12.2.1, stop before changing anything. Say that the package needs Avalonia 12.2.1 or later, and offer the upgrade as its own change. Go on only when the person agrees and it is done.
+1. Find the Avalonia version in the app's csproj, or in `Directory.Packages.props` or `Directory.Build.props` when the versions are set there. If it is below 12.2.1, stop before changing anything. Say that the package needs Avalonia 12.2.1 or later, and offer the upgrade as its own change. Go on only when the person agrees and it is done.
 2. In the app project's folder, run `dotnet add package PlainBytes.Ui.Avalonia`. Give it no version: the command picks the latest, and it also updates a copy that is already there.
 3. In `App.axaml`, add the namespace `xmlns:pb="using:PlainBytes.Ui"` to the `Application` element, and `<pb:PlainBytesTheme />` right after `<FluentTheme />`:
    ```xml
@@ -38,10 +38,11 @@ Compare the app's own `Styles` and `ControlThemes` with the "What it sets" secti
 
 Replace what the app writes by hand:
 
-- Hard-coded colours, corner radii, font sizes, families, `Spacing` and border thicknesses become `DynamicResource` tokens, in the form the README's "Tokens in your own XAML" shows. A `Space<N>Inset` token is left and right only, so keep a literal `Padding` or `Margin` that has a top or bottom. Use `DynamicResource` for brushes so they follow the theme variant, not `StaticResource`.
+- Hard-coded colours, corner radii, font sizes, families, `Spacing` and border thicknesses become `DynamicResource` tokens, in the form the README's "Tokens in your own XAML" shows. A `Space<N>Inset` token is left and right only, and the package has no all-round space token. So a `Padding` or `Margin` with a top or bottom, such as a box's `Padding="16"`, stays a literal from the space scale. Never put an inset token on a box with content at its top or bottom: the README's example `Border` pads only its sides, and copied onto a box it makes the content touch the edges. Use `DynamicResource` for brushes so they follow the theme variant, not `StaticResource`.
 - Compare each hex colour with the colours in `<ui>/dist/tokens.css`, and use the token with the matching role.
 - Remove `BoxShadow` and `DropShadowEffect`, except on surfaces that float.
-- Replace hand-built labels with hints, spinners, statuses, tags, message bars and empty states by the package's version of each, as the README shows it.
+- Replace hand-built labels with hints, spinners, statuses, tags, message bars and empty states by the package's version of each, as the README shows it. Give a spinner the size class the README names for where it stands, such as `l` for a panel that is loading, and a word beside it or in its name.
+- A bordered box round a panel is a card. In an app, `rules/apps.md` separates panels by hairlines and space, so keep a box only for something people select or drag.
 - Delete a theme toggle, and a fixed `RequestedThemeVariant`.
 
 A control or pattern that the package has no component for, such as a breadcrumb bar, stays in the app, built from tokens with `DynamicResource`. Then suggest it as an issue on PlainBytes.Ui, as "Elements the guide has no component for" in `SKILL.md` says. Don't copy a package control's style into the app to get it.
@@ -50,4 +51,4 @@ A control or pattern that the package has no component for, such as a breadcrumb
 
 - Run `dotnet build`. Fix every error and warning that your change caused.
 - Run `node <this skill folder>/scripts/vendor.mjs --check --dest <folder>` for any `.plainbytes-style.json` that is left. It should find none for Avalonia.
-- Look at the app rendered, in light and dark, at a narrow and a wide window. If you can't run the app, say so, and ask the person for screenshots. Check the fonts, the chamfered corners, the focus ring and the spinners.
+- Look at the app rendered, in light and dark, at a narrow and a wide window. If you can't run the app, say so, and ask the person for screenshots. Check the fonts, the padding inside boxes, the corners from the radius scale with no chamfer, the focus ring and the spinners.
