@@ -111,3 +111,9 @@ test('dependabot labels its pull requests with a release label and no commit pre
     }
   }
 });
+
+test('claude settings turn off session links in this repo and in the asset', () => {
+  for (const f of [join(root, '.claude/settings.json'), join(assets, 'claude-settings.json')]) {
+    assert.equal(JSON.parse(readFileSync(f, 'utf8')).attribution?.sessionUrl, false, f);
+  }
+});

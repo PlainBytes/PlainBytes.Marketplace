@@ -19,7 +19,7 @@ Every repo also gets `assets/security.yml` as `.github/workflows/security.yml`, 
 - **Dependency review:** on pull requests, it fails when a change adds a dependency with a known high or critical vulnerability. This needs the dependency graph, which is on by default for public repos.
 - **CodeQL:** `security-extended` queries for each language in the matrix. Keep `actions`, which checks the workflows themselves, and add the repo's languages (`csharp`, `javascript-typescript`, `rust`). All of them run with `build-mode: none`, so no build step is needed.
 
-Add `assets/conventions.yml` as `.github/workflows/conventions.yml` when the repo enforces the `git-conventions` skill. It checks each pull request's title, branch name and release label with `.github/scripts/check-conventions.mjs`, which that skill installs, and skips pull requests from bots. Its job is named `conventions`.
+Add `assets/conventions.yml` as `.github/workflows/conventions.yml` when the repo enforces the `git-conventions` skill. It checks each pull request's title, branch name and release label, and rejects Claude session links in the title and description, with `.github/scripts/check-conventions.mjs`, which that skill installs, and skips pull requests from bots. Its job is named `conventions`.
 
 The repo's GitHub settings come from the `repo-scaffold` skill: secret scanning with push protection, private vulnerability reporting, a branch ruleset that makes the CI and security jobs required checks, tag rulesets that let only maintainers create release tags and nobody move or delete them, and immutable releases. When you rename a job, update the ruleset's required checks too, or pull requests wait for a check that never reports.
 

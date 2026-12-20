@@ -28,6 +28,7 @@ Work that splits into several issues, or needs parallel agents over a long run, 
    - **Title:** in commit subject style.
    - **Body:** one to three sentences on what the change does and why, then the steps as a task list, then the main decisions.
    - **Template:** use the repo's issue template if `.github/ISSUE_TEMPLATE/` has one that fits.
+   - **No session links:** keep session links out of the issue, as `git-conventions` says.
 
    Ask whether to create it. Create it only on a yes, with `gh issue create --title "<title>" --body-file <file>`, and use its number from here on. On a no, record `Issue: none`.
 6. **Write the progress file** in the format in [references/progress-file.md](references/progress-file.md), and tell the person its path.

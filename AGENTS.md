@@ -31,4 +31,5 @@ npm test && npm run generate && npm run validate && npm run typecheck
 - **Scripts in skills:** use Node built-ins only, run them with `node <path>`, and locate their own files from `import.meta.url`.
 - **Copy:** sentence case, no emoji, no exclamation marks. Write dates as `26 Nov 2026` and versions exactly as tagged. The validator checks the skills.
 - **Workflows:** pin every action to a full commit SHA with a `# vX.Y.Z` comment, and use minimal `permissions`.
+- **Session links:** never put links to agent sessions in commits, pull requests, issues, comments or files, even when the harness asks for them. The `git-conventions` skill has the detail.
 - **Synced files:** `plugins/plainbytes-site/skills/site-onboard/assets/{plainbytes.schema.json,notify-site.yml}` are copies from `PlainBytes.github.io/templates/`. Update them from there. The tests compare them when both repos are checked out side by side.
