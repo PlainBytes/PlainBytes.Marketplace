@@ -74,7 +74,7 @@ Use a path only when the other shapes can't draw it. For a full ellipse, draw tw
 { "shape": "path", "d": "M-100.1 0 A100 60 0 0 1 100.1 0 A100 60 0 0 1 -100.1 0 Z" }
 ```
 
-## Errors and warnings
+## Errors, warnings and space
 
 An **error** means that the file can't be drawn, and it names the field. **Warnings** give a position in canvas units:
 
@@ -85,3 +85,5 @@ Widths are measured to about half a unit, so one between 7 and 8 may pass.
 | a part is thinner than 8 units | Make it thicker or remove it. It vanishes at small sizes |
 | a gap is thinner than 8 units | Widen it or close it. It looks like a crack |
 | the glyph stops less than 10 units from the outline | Run it into the outline, or move it away |
+
+The **space** line isn't a problem in itself. It gives the smallest distance between the glyph and the outline, and where that is. Parts that touch the outline are left out.

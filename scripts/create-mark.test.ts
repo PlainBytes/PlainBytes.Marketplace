@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clipToHexagon, disc, gear, meshGear, path, pitchRadius, radians } from '../plugins/plainbytes-style/skills/create-mark/scripts/geometry.mjs';
-import { inspect } from '../plugins/plainbytes-style/skills/create-mark/scripts/inspect.mjs';
+import { clearance, inspect } from '../plugins/plainbytes-style/skills/create-mark/scripts/inspect.mjs';
 import { layoutMark, MarkError } from '../plugins/plainbytes-style/skills/create-mark/scripts/mark-file.mjs';
 import { SURFACES } from '../plugins/plainbytes-style/skills/create-mark/scripts/preview.mjs';
 import { COLOURS, ico, pixels, png, svg } from '../plugins/plainbytes-style/skills/create-mark/scripts/render.mjs';
@@ -203,6 +203,19 @@ test('warnings point at thin parts, thin gaps and near misses', () => {
   assert.match(warns({ ...dot, hole: 3 }), /a gap is thinner than 8 units at \[0, 0\]/);
 });
 
+test('clearance finds the closest place to the outline', () => {
+  const closest = (...shapes: Json[]) => clearance(layoutMark(mark(...shapes)));
+  assert.deepEqual(closest({ shape: 'rect', at: [100, 0], size: [200, 100] })?.distance, 47);
+  // A page shape is closest at a top corner, although its sides are further in.
+  const page = closest({ shape: 'polygon', points: [[-140, -190], [60, -190], [140, -110], [140, 140], [-140, 140]] });
+  assert.equal(page?.distance, 16);
+  assert.deepEqual(page?.at, [-140, -190]);
+  // A part that runs into the outline is left out.
+  const lead = { shape: 'bar', from: [150, 0], to: [260, 0], width: 40 };
+  assert.equal(closest(lead), null);
+  assert.equal(closest(lead, { shape: 'rect', at: [0, 0], size: [200, 100] })?.distance, 147);
+});
+
 test('the same file always gives the same picture', () => {
   const [a, b] = [layoutMark(mark(dot)), layoutMark(mark(dot))];
   assert.equal(svg(a), svg(b));
@@ -240,6 +253,7 @@ test('check reports every file and fails on errors only', () => {
   const warned = run('check', good, thin);
   assert.equal(warned.status, 0);
   assert.match(warned.stdout, /ok: .*good\.json/);
+  assert.match(warned.stdout, /space: .*good\.json: the glyph is closest to the outline at \[-?\d+, -?\d+\], 187 units away/);
   assert.match(warned.stdout, /warning: .*thin\.json: a part is thinner/);
   const failed = run('check', good, markFile(dir, {}, 'bad.json'), join(dir, 'none.json'));
   assert.equal(failed.status, 1);

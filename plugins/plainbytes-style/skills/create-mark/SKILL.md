@@ -22,10 +22,10 @@ Read [references/mark-file.md](references/mark-file.md) before you write a mark 
    node <this skill folder>/scripts/mark.mjs preview <this skill folder>/assets/marks/plainbytes.mark.json <idea>.mark.json <idea>.mark.json --out <temporary folder>/sheet.png
    ```
 
-   It also checks every file. Fix each `error`. Look at the place each `warning` names, and fix it or be ready to say why it stays.
+   It also checks every file. Fix each `error`. Look at the place each `warning` names, and fix it or be ready to say why it stays. The `space` line says where the glyph is closest to the outline. Compare it with [the design rules](#design-rules), which ask for more than the warnings do.
 5. **Look at the sheet yourself** and apply [the design rules](#design-rules) before showing it. Redo an idea that fails one.
 6. **Show the sheet to the person.** Give its full path, one line on each idea, which one you would pick and why, and any warning that is left. Let the person choose. Repeat from step 3 with their changes until they do.
-7. **Build the chosen one.** Save it in the project as `<project>.mark.json`, with the project's name in `name`, in the folder where the project keeps its images. Then run:
+7. **Build the chosen one.** Save it in the project as `<project>.mark.json`, with the project's name in `name`, in the folder where the project keeps its images. If the project's checkout is on a branch with other work, use a separate git worktree on a new branch from its main branch, so that the two don't mix. Then run:
 
    ```sh
    node <this skill folder>/scripts/mark.mjs build <project>.mark.json --out <folder>
@@ -43,6 +43,7 @@ The script can't check these. They decide whether the mark belongs to the family
 - **Solid shapes, not lines.** The glyph is heavier than the outline, which is 16 units wide.
 - **Balanced.** The glyph sits on the centre, or its weight does.
 - **Touch or stay clear.** A shape may run into the outline and be cropped by it. Otherwise leave at least 25 units, or 10 where only the tip of a curve comes close, as in BrittleChain. A flat edge that ends just before the outline looks like a mistake.
+- **Watch the top corners.** The hexagon narrows towards the top and bottom, so a square or page shape gets cramped there first, even when its sides have plenty of room. Make it smaller or move it, until the space at the top and bottom looks even.
 - **Room to breathe.** The outline stays visible all the way round. Don't fill a corner or an edge with one large solid shape.
 - **Its own silhouette.** Compare it with the marks in `assets/marks/`. Avoid stock symbols: a plain gear means settings, and a circle over shoulders means a user account.
 - **No letters.** The renderer has no text, and initials say nothing about the project.
@@ -53,7 +54,7 @@ At 16px every mark is hard to read, the PlainBytes one too. Don't distort the de
 
 | Command | Does |
 |---------|------|
-| `mark.mjs check <file>...` | Prints errors and warnings. Exits 1 on errors only |
+| `mark.mjs check <file>...` | Prints errors, warnings and the space to the outline. Exits 1 on errors only |
 | `mark.mjs preview <file>... --out <sheet.png>` | Draws one column per file, on the light and dark surface, from 320 to 16px |
 | `mark.mjs build <file> --out <folder> [--force]` | Writes the files below |
 

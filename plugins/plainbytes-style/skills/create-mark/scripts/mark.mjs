@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { inspect } from './inspect.mjs';
+import { clearance, inspect } from './inspect.mjs';
 import { MarkError, readMark } from './mark-file.mjs';
 import { isSheet, previewSheet } from './preview.mjs';
 import { ico, png, svg } from './render.mjs';
@@ -26,6 +26,8 @@ function load(files) {
       const warnings = inspect(mark);
       for (const w of warnings) console.log(`warning: ${file}: ${w}`);
       if (!warnings.length) console.log(`ok: ${file}`);
+      const closest = clearance(mark);
+      if (closest) console.log(`space: ${file}: the glyph is closest to the outline at [${closest.at.join(', ')}], ${closest.distance} units away`);
     } catch (e) {
       if (!(e instanceof MarkError)) throw e;
       failed = true;

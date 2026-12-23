@@ -1,5 +1,5 @@
 // Finds details that look like mistakes: parts or gaps that are too thin, and glyphs that almost touch the outline.
-import { CANVAS, hexagon, OUTLINE_WIDTH } from './geometry.mjs';
+import { CANVAS, HEXAGON, hexagon, OUTLINE_WIDTH } from './geometry.mjs';
 import { coverage } from './render.mjs';
 
 export const THIN = 8;
@@ -80,6 +80,29 @@ function thin(mask) {
 const HALF = 2;
 const sampled = (parts) => coverage(parts, SIZE, 2);
 const inked = (cover) => cover.map((v) => (v > HALF ? 1 : 0));
+
+/**
+ * Where the glyph comes closest to the outline: the distance and position in canvas units.
+ * Pieces that touch the outline don't count. Returns null when no other piece is left.
+ */
+export function clearance(mark) {
+  const masks = mark.layers.slice(1).map((l) => inked(sampled(l.parts)));
+  const [slope, side] = [HEXAGON[1][0], HEXAGON[2][1]];
+  const length = Math.hypot(slope, side);
+  // Distance to the outline's inner edge: the nearer of its upright and its sloping sides.
+  const distance = (x, y) => Math.min(slope - Math.abs(x), (2 * side * slope - Math.abs(x) * side - Math.abs(y) * slope) / length) - OUTLINE_WIDTH / 2;
+  let closest = null;
+  for (const g of groups(masks[0].map((_, i) => (masks.some((m) => m[i]) ? 1 : 0)))) {
+    let best = null;
+    for (const i of g.cells) {
+      const [x, y] = [(i % SIZE + 0.5) / SCALE - CANVAS / 2, (Math.floor(i / SIZE) + 0.5) / SCALE - CANVAS / 2];
+      const d = distance(x, y);
+      if (!best || d < best.distance) best = { distance: d, at: [Math.round(x) || 0, Math.round(y) || 0] };
+    }
+    if (best.distance >= 1 && (!closest || best.distance < closest.distance)) closest = best;
+  }
+  return closest && { ...closest, distance: Math.round(closest.distance) };
+}
 
 /** Warnings for a laid-out mark, each with its position in canvas units. */
 export function inspect(mark) {
