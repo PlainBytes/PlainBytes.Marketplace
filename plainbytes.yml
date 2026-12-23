@@ -18,6 +18,7 @@ docs:
   - docs/index.md
   - docs/getting-started.md
   - docs/guides/style-a-project.md
+  - docs/guides/create-a-mark.md
   - docs/guides/set-up-a-repo.md
   - docs/guides/build-a-change.md
   - docs/reference/skills.md
