@@ -15,4 +15,10 @@ install: claude plugin marketplace add PlainBytes/PlainBytes.Marketplace
 # Docs pages, in sidebar order. Only these files are published.
 # The first one is the docs landing page.
 docs:
-  - docs/harness-formats.md
+  - docs/index.md
+  - docs/getting-started.md
+  - docs/guides/style-a-project.md
+  - docs/guides/set-up-a-repo.md
+  - docs/guides/build-a-change.md
+  - docs/reference/skills.md
+  - docs/reference/harness-formats.md

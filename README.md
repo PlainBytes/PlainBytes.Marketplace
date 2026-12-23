@@ -12,7 +12,7 @@ The style guide itself lives in [PlainBytes.Ui](https://github.com/PlainBytes/Pl
 | `plainbytes-site` | Projects shown on plainbytes.github.io | `site-onboard` |
 | `plainbytes-docs` | Any project with a README, docs or releases | `readme`, `docs-pages`, `release-notes` |
 | `plainbytes-repo` | New repos and CI setup (.NET, Node, Rust) | `repo-scaffold`, `ci-workflows`, `git-conventions` |
-| `plainbytes-dev` | Building changes step by step, from plan to pull request | `dev-workflow`, `dev-pr` |
+| `plainbytes-dev` | Building changes step by step, from plan to pull request | `dev-workflow`, `symphony`, `dev-pr` |
 
 Install only what a project needs. For example, a library that isn't on the site needs `plainbytes-docs` and `plainbytes-repo`.
 
@@ -53,6 +53,14 @@ OpenCode 1.x uses the key `plugin` instead of `plugins`. To update, run `git pul
 
 OpenCode support is tested against the plugin interface that OpenCode 1.x and 2.x document (a config hook, plus `setup` with `ctx.skill.transform`). It has not yet been checked in a live OpenCode session. If the skills don't show up, open an issue with your OpenCode version.
 
+## Docs
+
+- [Getting started](docs/getting-started.md)
+- [Style a project](docs/guides/style-a-project.md)
+- [Set up a repo](docs/guides/set-up-a-repo.md)
+- [Build a change](docs/guides/build-a-change.md)
+- [Skills](docs/reference/skills.md)
+
 ## Using the style guide in a project
 
 Ask the agent to apply the PlainBytes style. The style files come from the npm package `@plainbytes/ui`. The `apply-style` skill installs it in web projects built with a bundler or framework. For Blazor, plain HTML and logos it copies the files with `vendor.mjs` and records their hashes in `.plainbytes-style.json`. Avalonia apps use the NuGet package `PlainBytes.Ui.Avalonia`. To see whether copied files are behind or edited:
@@ -71,7 +79,7 @@ Projects fall behind when PlainBytes.Ui publishes a release. They pick it up by 
 
 - **Skill:** add `plugins/<plugin>/skills/<name>/SKILL.md`. The name must be unique across all plugins, because OpenCode has no plugin namespace.
 - **Plugin:** add `plugins/<name>/plugin.yml`, list it in `marketplace.yml`, and add a `CHANGELOG.md`.
-- Then run `npm run generate && npm run validate && npm test`. [AGENTS.md](AGENTS.md) has the full rules, and [docs/harness-formats.md](docs/harness-formats.md) explains what each harness reads.
+- Then run `npm run generate && npm run validate && npm test`. [AGENTS.md](AGENTS.md) has the full rules, and [harness formats](docs/reference/harness-formats.md) explains what each harness reads.
 
 ## Development
 

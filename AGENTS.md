@@ -7,7 +7,8 @@ This repo publishes PlainBytes plugins (agent skills) for Claude Code, GitHub Co
 - `marketplace.yml` and `plugins/<plugin>/plugin.yml` are the hand-written sources for every manifest.
 - `plugins/<plugin>/skills/<skill>/SKILL.md` holds the skills, with `references/`, `scripts/` and `assets/` beside them.
 - `scripts/` holds the generator, the validator and their tests (Node 24, TypeScript run directly by node).
-- `docs/harness-formats.md` records what each harness expects, with sources.
+- `docs/` holds the pages published on the PlainBytes site, listed in `plainbytes.yml`. Never commit design specs, plans or working notes there.
+- `docs/reference/harness-formats.md` records what each harness expects, with sources.
 
 ## Generated files: never edit by hand
 
