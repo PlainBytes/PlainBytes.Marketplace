@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New skill `create-mark`: designs a logo for a project and builds it as SVG, PNG and favicon files. The agent describes the glyph in a small mark file, and a script draws it with the shared hexagon, gradient and margins, with no dependencies besides Node.
+- `create-mark` comes with mark files for PlainBytes, System.Extensions, BrittleChain and a redesigned Whiphand mark.
+- `apply-style` points to `create-mark` when a project needs its own mark.
+
 ## 1.0.0
 
 - Breaking: the plugin no longer contains the style guide in `style/`. The guide lives in [PlainBytes.Ui](https://github.com/PlainBytes/PlainBytes.Ui), and both skills read its rules and component READMEs from `@plainbytes/ui`: the version the project has installed, or the latest.
