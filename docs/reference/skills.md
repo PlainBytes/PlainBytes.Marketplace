@@ -8,8 +8,9 @@ Every skill in the marketplace, grouped by plugin. The agent chooses a skill fro
 |-------|--------------|-----------------|
 | `apply-style` | Applies the style guide to a web, Blazor or Avalonia project, its copy and its logos | "Make this project look like PlainBytes" |
 | `style-review` | Reports what breaks the style guide, without editing anything | "Check my changes for PlainBytes style" |
+| `create-mark` | Designs a logo for a project and builds its SVG, PNG and favicon files | "Create a logo for this project" |
 
-See [Style a project](../guides/style-a-project.md).
+See [Style a project](../guides/style-a-project.md) and [Create a mark](../guides/create-a-mark.md).
 
 ## plainbytes-docs
 

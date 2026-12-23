@@ -1,0 +1,13 @@
+{
+  "name": "system-extensions",
+  "layers": [
+    {
+      "gradient": { "center": [-3.9, -6.4], "length": 227 },
+      "shapes": [
+        { "shape": "gear", "at": [0, 0], "teeth": 12, "hole": 102 },
+        { "shape": "disc", "at": [0, 0], "radius": 44.5 },
+        { "shape": "bar", "from": [0, 0], "to": [247, 0], "width": 39 }
+      ]
+    }
+  ]
+}

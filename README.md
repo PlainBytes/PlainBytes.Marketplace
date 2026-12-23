@@ -8,7 +8,7 @@ The style guide itself lives in [PlainBytes.Ui](https://github.com/PlainBytes/Pl
 
 | Plugin | For | Skills |
 |--------|-----|--------|
-| `plainbytes-style` | UI projects: web, Blazor, Avalonia, logos and copy | `apply-style`, `style-review` |
+| `plainbytes-style` | UI projects: web, Blazor, Avalonia, logos and copy | `apply-style`, `style-review`, `create-mark` |
 | `plainbytes-site` | Projects shown on plainbytes.github.io | `site-onboard` |
 | `plainbytes-docs` | Any project with a README, docs or releases | `readme`, `docs-pages`, `release-notes` |
 | `plainbytes-repo` | New repos and CI setup (.NET, Node, Rust) | `repo-scaffold`, `ci-workflows`, `git-conventions` |
@@ -57,6 +57,7 @@ OpenCode support is tested against the plugin interface that OpenCode 1.x and 2.
 
 - [Getting started](docs/getting-started.md)
 - [Style a project](docs/guides/style-a-project.md)
+- [Create a mark](docs/guides/create-a-mark.md)
 - [Set up a repo](docs/guides/set-up-a-repo.md)
 - [Build a change](docs/guides/build-a-change.md)
 - [Skills](docs/reference/skills.md)

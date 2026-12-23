@@ -1,6 +1,6 @@
 name: plainbytes-style
-version: 1.0.0
+version: 1.1.0
 displayName: PlainBytes style
-description: "Skills that apply the PlainBytes style guide to web, .NET and docs, and review against it."
-keywords: [plainbytes, style, design-tokens, css, avalonia, blazor]
+description: "Skills that apply the PlainBytes style guide to web, .NET and docs, review against it, and create project marks."
+keywords: [plainbytes, style, design-tokens, css, avalonia, blazor, logo]
 category: development

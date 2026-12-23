@@ -1,0 +1,13 @@
+{
+  "name": "plainbytes",
+  "layers": [
+    {
+      "gradient": { "center": [-55.4, -15.3], "length": 447 },
+      "shapes": [{ "shape": "polygon", "points": [[2, -52], [222, 78], [2, 208], [-218, 78]] }]
+    },
+    {
+      "gradient": { "center": [-57.4, -175.3], "length": 447 },
+      "shapes": [{ "shape": "polygon", "points": [[0, -212], [220, -82], [0, 48], [-220, -82]] }]
+    }
+  ]
+}

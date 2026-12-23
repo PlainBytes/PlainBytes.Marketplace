@@ -1,7 +1,7 @@
 {
   "name": "plainbytes-style",
-  "version": "1.0.0",
-  "description": "Skills that apply the PlainBytes style guide to web, .NET and docs, and review against it.",
+  "version": "1.1.0",
+  "description": "Skills that apply the PlainBytes style guide to web, .NET and docs, review against it, and create project marks.",
   "author": {
     "name": "PlainBytes",
     "url": "https://github.com/PlainBytes"
@@ -15,6 +15,7 @@
     "design-tokens",
     "css",
     "avalonia",
-    "blazor"
+    "blazor",
+    "logo"
   ]
 }
