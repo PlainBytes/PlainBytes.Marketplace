@@ -3,7 +3,7 @@
 //        node mark.mjs preview <mark file>... --out <sheet.png>
 //        node mark.mjs build <mark file> --out <folder> [--force]
 // Node built-ins only. The file format is described in ../references/mark-file.md.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, existsSync, ftruncateSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { clearance, inspect } from './inspect.mjs';
@@ -65,12 +65,21 @@ function preview(marks, out) {
     console.error(`error: ${out}: the sheet's name must end in .png`);
     return 1;
   }
-  if (existsSync(out) && !isSheet(readFileSync(out))) {
-    console.error(`error: ${out} already exists and is not a preview sheet. Use another name.`);
-    return 1;
-  }
+  const sheet = previewSheet(marks);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, previewSheet(marks));
+  // One open file for the check and the write, so that no other file can take its place in between.
+  const file = openSync(out, constants.O_RDWR | constants.O_CREAT);
+  try {
+    const old = readFileSync(file);
+    if (old.length && !isSheet(old)) {
+      console.error(`error: ${out} already exists and is not a preview sheet. Use another name.`);
+      return 1;
+    }
+    ftruncateSync(file);
+    for (let done = 0; done < sheet.length;) done += writeSync(file, sheet, done, sheet.length - done, done);
+  } finally {
+    closeSync(file);
+  }
   console.log(`wrote: ${out}`);
   console.log(`columns, left to right: ${marks.map((m) => m.name).join(', ')}`);
   console.log('rows: light surface, dark surface. Each mark is drawn at 320, 64, 32 and 16px, then 32 and 16px enlarged three times.');
